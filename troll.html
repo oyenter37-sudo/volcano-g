@@ -7230,7 +7230,7 @@ function update(dt){
   else if(p.st=='admgo'){const r=mv(p,dt,30);if(r==1){if(p.admB){p.hid=1;p.st='admwait';p.t=0}else{p.st='idle';p.t=.3}}else if(r==2){p.admB=null;p.st='idle';p.t=.3}}
   else if(p.st=='admwait'){}
   else if(p.st=='soldgo'){const r=mv(p,dt,34);if(r==1)soldBoard(p);else if(r==2){p.soldier=0;p.st='idle';p.t=.3}}
-  else if(p.st=='pirgo'){const r=mv(p,dt,30);if(r==1){p.st='pirwait';p.t=1+Math.random()*2}else if(r==2){p.st='idle';p.t=.3}}
+  else if(p.st=='pirgo'){const r=mv(p,dt,30);if(r==1){p.st='pirwait';p.t=1+Math.random()*2;try{const _is=islAt(p.x,p.y);const _port=_is?G.bl.find(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is):null;if(_port)pirateTrySpawnAtPort(_port)}catch(e){}}else if(r==2){p.st='idle';p.t=.3}}
   else if(p.st=='pirwait'){p.t-=dt;if(p.t<=0){p.st='idle';p.t=.5}}
   else if(p.st=='eat'){p.t+=dt;if(Math.random()<dt*12)PA.push({x:p.x+(Math.random()-.5)*6,y:p.y-12,vx:0,vy:-14,l:.6,m:.6,c:'#d9503c',s:2,k:0});if(p.t>=1){p.st='idle';p.t=.3}}
   else if(p.st=='chop'){const t=p.tree;if(p.hu<40&&p.t==0&&(g.food>0||g.slimes.some(s=>!s.n))){release(p);p.st='idle';p.t=0;continue}if(!t||t.dead){release(p);p.st='idle';p.t=.3;continue}
@@ -9313,6 +9313,19 @@ function warShipSteer(g,sh,dt){
   sh.path=d>18?[[ax,ay]]:[];
   if(d<42&&sh.fireT<=0){sh.fireT=3.2;warShootIsland(g,sh,bestIs)}
  }
+}
+function pirateTrySpawnAtPort(port){
+ if(!G||!G.sails||!port)return false;
+ if(G.sails.filter(s=>s.pirate&&s.phase!='sink').length>=2)return false;
+ const is=islAt(port.x,port.y);if(!is)return false;
+ const cands=G.people.filter(p=>p.reb&&p.pirate&&!p.dead&&!p.hid&&!p.sail&&(p.st=='pirwait'||Math.hypot(p.x-port.x,p.y-port.y)<34)&&islAt(p.x,p.y)===is);
+ if(!cands.length)return false;
+ const sh=makeWarShip(port,'pirate');
+ for(const p of cands.slice(0,3)){p.hid=1;p.sail=sh;p.st='onboard';p.sel=0;sh.people.push(p);sh.crew=(sh.crew||0)+1}
+ pirateFirstToast();
+ toast('Пираты захватили корабль и вышли в море!');
+ addNews('пираты вышли в море',port.x,port.y);sfx('alarm',port.x,port.y);
+ return true;
 }
 function pirateAmbientTick(dt){
  if(scr!='game'||paused||!G||!G.sails)return;
