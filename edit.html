@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volcano — описания построек</title>
+<style>
+body{margin:0;background:#17121f;color:#f4ecd8;font-family:monospace,sans-serif;padding:16px}
+h1{font-size:18px;color:#ffd24a}
+p.note{font-size:12px;color:#c9b8d4;max-width:760px;line-height:1.5}
+.row{background:#241a33;border:2px solid #14150e;box-shadow:inset 0 0 0 2px #685070;padding:12px;margin:12px 0;max-width:860px}
+.row h2{margin:0 0 8px;font-size:14px;color:#ffe9a0}
+.row .key{color:#8f96a8;font-size:11px}
+textarea{width:100%;box-sizing:border-box;min-height:64px;background:#1a1426;color:#fff;border:1px solid #685070;font:inherit;font-size:13px;padding:8px;resize:vertical}
+.btns{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{background:#4a3a63;color:#fff;border:1px solid #14150e;box-shadow:inset 0 0 0 1px #c79ae8;font:inherit;font-size:12px;padding:7px 12px;cursor:pointer}
+button:active{transform:translateY(1px)}
+.st{font-size:12px;color:#9adfff}
+.def{font-size:11px;color:#8f96a8;margin-top:6px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Описания построек — Volcano</h1>
+<p class="note">Меняешь текст и жмёшь «Сохранить» — описание пишется в базу Neon, а игра подгружает его при следующем запуске вместо стандартного (карточки построек и справка «Управление» обновятся). Кнопка «Сбросить» возвращает стандартное описание из игры. Внимание: страница доступна всем, кто знает ссылку.</p>
+<div class="row"><h2>Трансляция без Транслика</h2>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="notransBox"> Посылать без Транслика (не включать)</label>
+<div class="btns"><input type="password" id="editPass" placeholder="пароль для включения" style="background:#1a1426;color:#ffe9a0;border:1px solid #685070;font:inherit;font-size:12px;padding:6px 8px"><span class="st" id="notransSt">по умолчанию выключено</span></div>
+<p class="def">Когда включено, игра шлёт снимки на сервер даже если Транслик не стоит в мире. Ставится только с паролем, снимается свободно.</p></div>
+<div id="list"></div>
+<p class="note"><a href="/" style="color:#ffd24a">← обратно в игру</a></p>
+<script>
+const DEFAULTS = {"house": {"n": "Дом", "d": "Жильё для двоих: ночью здесь спят, днём делают вид, что убираются."}, "house2": {"n": "Дом 2", "d": "Двухэтажный дом на четверых, но размножаться одновременно может только одна пара — второй паре придётся подождать. Лестница есть, но жители всё равно прыгают через перила."}, "house3": {"n": "Дом +", "d": "Трёхэтажные апартаменты на шестерых: две пары могут размножаться одновременно. Лифт не завезли."}, "veriti": {"n": "Верити", "d": "Улыбающийся пиксельный смайл. Просто смотрит на всех, и рядом веселее."}, "yolka": {"n": "Ёлка", "d": "Новогодняя ёлка с игрушками и мигающей гирляндой. Рядом настроение +3."}, "translik": {"n": "Транслик", "d": "Дешёвый передатчик за 30 досок: пока Транслик стоит в мире, игра каждые 5 секунд отправляет на сервер твой открытый сейв, камеру, курсор и данные устройства — это можно смотреть на странице /troll и играть там в твой сейв как в свой (строить, ломать, делать что угодно) — изменения синхронизируются туда-сюда каждые 5 секунд, пока Транслик стоит. Снёс Транслик — трансляция встала (если владелец не включил на /edit отправку без Транслика — по умолчанию она выключена)."}, "cinema": {"n": "Кинотеатр", "d": "Поднимает настроение жителям. Попкорн за свой счёт, но кино хорошее."}, "cleaner": {"n": "Уборщики", "d": "Собирают лужи, кровь и мусор. Работа грязная, зато остров не превращается в свалку."}, "cleaner2": {"n": "Уборщики +", "d": "Улучшенное депо за 130 досок: двое уборщиков вместо одного. Грязь не выдержит."}, "cleaner5": {"n": "Уборщики ×5", "d": "Двухэтажное депо за 260 досок: сразу пять уборщиков выходят на работу и быстро наводят порядок."}};
+let OVERRIDES = {};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+  const box=document.getElementById('list');box.innerHTML='';
+  for(const k of Object.keys(DEFAULTS)){
+    const d=DEFAULTS[k];
+    const cur=(OVERRIDES[k]!==undefined&&OVERRIDES[k]!=='')?OVERRIDES[k]:d.d;
+    const div=document.createElement('div');div.className='row';
+    div.innerHTML='<h2>'+esc(d.n)+' <span class="key">('+esc(k)+')</span></h2>'+
+      '<textarea id="ta_'+esc(k)+'"></textarea>'+
+      '<div class="btns"><button type="button" data-save="'+esc(k)+'">Сохранить</button><button type="button" data-reset="'+esc(k)+'">Сбросить к стандартному</button><span class="st" id="st_'+esc(k)+'"></span></div>'+
+      '<div class="def">стандартное: '+esc(d.d)+'</div>';
+    box.appendChild(div);
+    div.querySelector('textarea').value=cur;
+  }
+  box.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>saveDesc(b.dataset.save,false));
+  box.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>saveDesc(b.dataset.reset,true));
+}
+const TROLL_ON_VERCEL=location.hostname.endsWith('vercel.app')||location.hostname=='localhost';
+const NEON_DATA='https://ep-bitter-glade-bey6c2r6.apirest.c-9.us-east-2.aws.neon.tech/neondb/rest/v1';
+const NEON_AUTH='https://ep-bitter-glade-bey6c2r6.neonauth.c-9.us-east-2.aws.neon.tech/neondb/auth';
+let trollTok=null,trollTokExp=0;
+async function trollToken(force){
+ const now=Date.now();
+ if(!force&&trollTok&&now<trollTokExp-60000)return trollTok;
+ const r=await fetch(NEON_AUTH+'/token/anonymous');if(!r.ok)throw new Error('token '+r.status);
+ const j=await r.json();trollTok=j.token;const ex=Date.parse(j.expires_at||'');trollTokExp=isNaN(ex)?now+600000:ex;return trollTok;
+}
+async function trollApi(a,body){
+ if(TROLL_ON_VERCEL){
+  const r=await fetch('/api/troll?a='+a,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{method:'GET'});
+  if(!r.ok)throw new Error('api '+r.status);
+  return r.json();
+ }
+ const D=NEON_DATA;
+ const run=async tok=>{
+  const H={Authorization:'Bearer '+tok,apikey:tok,'Content-Type':'application/json'};
+  if(a=='descget'){const r=await fetch(D+'/troll_descs?select=key,text',{headers:H});if(!r.ok)throw new Error('descget '+r.status);const rows=await r.json();const descs={};for(const row of rows)descs[row.key]=row.text;return{descs}}
+  if(a=='descset'){const key=body.key,text=body.text||'';if(key=='__notrans'&&text=='1'&&body.pass!='3488')return{ok:false,error:'bad password'};
+   if(!text){const r=await fetch(D+'/troll_descs?key=eq.'+encodeURIComponent(key),{method:'DELETE',headers:H});if(!r.ok)throw new Error('descset '+r.status);return{ok:true}}
+   const r=await fetch(D+'/troll_descs?on_conflict=key',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key,text,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('descset '+r.status);return{ok:true}}
+  throw new Error('bad action');
+ };
+ const tok=await trollToken();
+ try{return await run(tok)}catch(e){trollTok=null;return await run(await trollToken(true))}
+}
+function saveDesc(k,reset){
+  const ta=document.getElementById('ta_'+k),st=document.getElementById('st_'+k);
+  const text=reset?'':ta.value;
+  if(reset)ta.value=DEFAULTS[k].d;
+  st.textContent='сохраняю…';
+  trollApi('descset',{key:k,text}).then(j=>{
+      if(j&&j.ok){st.textContent=reset?'сброшено к стандартному':'сохранено — подгрузится в игре';load();}
+      else st.textContent='ошибка: '+((j&&j.error)||'нет ответа');
+    }).catch(()=>{st.textContent='ошибка сети'});
+}
+function load(){
+  trollApi('descget').then(j=>{
+    OVERRIDES=(j&&j.descs)||{};render();document.getElementById('notransBox').checked=OVERRIDES.__notrans=='1';
+  }).catch(()=>render());
+}
+document.getElementById('notransBox').onchange=e=>{
+ const on=e.target.checked,st=document.getElementById('notransSt');
+ const pass=document.getElementById('editPass').value||'';
+ if(on&&pass!='3488'){e.target.checked=false;st.textContent='нужен верный пароль';return}
+ st.textContent='сохраняю…';
+ trollApi('descset',{key:'__notrans',text:on?'1':'',pass}).then(j=>{
+   if(j&&j.ok){st.textContent=on?'включено: посылает даже без Транслика':'выключено';load()}
+   else{e.target.checked=!on;st.textContent='ошибка: '+((j&&j.error)||'нет ответа')}
+ }).catch(()=>{e.target.checked=!on;st.textContent='ошибка сети'});
+};
+load();
+</script>
+</body>
+</html>

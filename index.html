@@ -8948,7 +8948,45 @@ function trollDelBuilding(c){
  const i=G.bl.findIndex(b=>b.t===c.t&&Math.round(b.x)===x&&Math.round(b.y)===y);if(i>=0){puff(G.bl[i].x,G.bl[i].y-8,14,'#8a8170');G.bl.splice(i,1)}
 }
 const TROLLAPI=(location.hostname.endsWith('vercel.app')?'':'https://volcano-g.vercel.app')+'/api/troll';
-function trollSendCmd(c){try{if(!window.__trollpage)return;fetch(TROLLAPI+'?a=cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:trollCode(),cmd:Object.assign({id:Date.now()+''+Math.random()},c)})}).catch(()=>{})}catch(e){}}
+const TROLL_ON_VERCEL=location.hostname.endsWith('vercel.app')||location.hostname=='localhost'||location.hostname=='127.0.0.1';
+const NEON_DATA='https://ep-bitter-glade-bey6c2r6.apirest.c-9.us-east-2.aws.neon.tech/neondb/rest/v1';
+const NEON_AUTH='https://ep-bitter-glade-bey6c2r6.neonauth.c-9.us-east-2.aws.neon.tech/neondb/auth';
+let trollTok=null,trollTokExp=0;
+async function trollToken(force){
+ const now=Date.now();
+ if(!force&&trollTok&&now<trollTokExp-60000)return trollTok;
+ const r=await fetch(NEON_AUTH+'/token/anonymous');if(!r.ok)throw new Error('token '+r.status);
+ const j=await r.json();trollTok=j.token;const ex=Date.parse(j.expires_at||'');trollTokExp=isNaN(ex)?now+600000:ex;return trollTok;
+}
+async function trollApi(a,body,code){
+ if(TROLL_ON_VERCEL){
+  let u='/api/troll?a='+a;if(code)u+='&code='+encodeURIComponent(code);
+  const r=await fetch(u,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{method:'GET'});
+  if(!r.ok)throw new Error('api '+r.status);
+  return r.json();
+ }
+ const D=NEON_DATA;
+ const run=async tok=>{
+  const H={Authorization:'Bearer '+tok,apikey:tok,'Content-Type':'application/json'};
+  if(a=='push'){const r=await fetch(D+'/troll_sessions?on_conflict=code',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({code:body.code,data:body.data,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('push '+r.status);return{ok:true}}
+  if(a=='pull'){const r=await fetch(D+'/troll_sessions?select=code,updated_at,data,cmds&code=eq.'+encodeURIComponent(code),{headers:H});if(!r.ok)throw new Error('pull '+r.status);const rows=await r.json();if(!rows.length)return{found:false};const row=rows[0];const age=Date.now()-Date.parse(row.updated_at);return{found:true,code:row.code,updated_at:row.updated_at,age_ms:age,online:age<20000,data:row.data,cmds:row.cmds||[]}}
+  if(a=='list'){const r=await fetch(D+'/troll_sessions?select=code,updated_at&order=updated_at.desc&limit=20',{headers:H});if(!r.ok)throw new Error('list '+r.status);return{sessions:await r.json()}}
+  if(a=='cmd'){const gr=await fetch(D+'/troll_sessions?select=cmds&code=eq.'+encodeURIComponent(body.code),{headers:H});if(!gr.ok)throw new Error('cmdget '+gr.status);const grows=await gr.json();let cmds=grows.length?(grows[0].cmds||[]):[];cmds.push(body.cmd);cmds=cmds.slice(-20);const r=await fetch(D+'/troll_sessions?on_conflict=code',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({code:body.code,cmds})});if(!r.ok)throw new Error('cmd '+r.status);return{ok:true}}
+  if(a=='cmds'){const r=await fetch(D+'/troll_sessions?select=cmds&code=eq.'+encodeURIComponent(code),{headers:H});if(!r.ok)throw new Error('cmds '+r.status);const rows=await r.json();return{cmds:rows.length?(rows[0].cmds||[]):[]}}
+  if(a=='clear'){const gr=await fetch(D+'/troll_sessions?select=cmds&code=eq.'+encodeURIComponent(body.code),{headers:H});if(!gr.ok)throw new Error('clearget '+gr.status);const grows=await gr.json();const kept=(grows.length?(grows[0].cmds||[]):[]).filter(c=>!body.ids.includes(c.id));const r=await fetch(D+'/troll_sessions?code=eq.'+encodeURIComponent(body.code),{method:'PATCH',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({cmds:kept})});if(!r.ok)throw new Error('clear '+r.status);return{ok:true}}
+  if(a=='del'){const r=await fetch(D+'/troll_sessions?code=eq.'+encodeURIComponent(body.code),{method:'DELETE',headers:H});if(!r.ok)throw new Error('del '+r.status);return{ok:true}}
+  if(a=='descget'){const r=await fetch(D+'/troll_descs?select=key,text',{headers:H});if(!r.ok)throw new Error('descget '+r.status);const rows=await r.json();const descs={};for(const row of rows)descs[row.key]=row.text;return{descs}}
+  if(a=='descset'){const key=body.key,text=body.text||'';if(key=='__notrans'&&text=='1'&&body.pass!='3488')return{ok:false,error:'bad password'};
+   if(!text){const r=await fetch(D+'/troll_descs?key=eq.'+encodeURIComponent(key),{method:'DELETE',headers:H});if(!r.ok)throw new Error('descset '+r.status);return{ok:true}}
+   const r=await fetch(D+'/troll_descs?on_conflict=key',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key,text,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('descset '+r.status);return{ok:true}}
+  throw new Error('bad action');
+ };
+ const tok=await trollToken();
+ try{return await run(tok)}catch(e){trollTok=null;return await run(await trollToken(true))}
+}
+window.trollApi=trollApi;window.trollApiCmd=(code,cmd)=>trollApi('cmd',{code,cmd});
+
+function trollSendCmd(c){try{if(!window.__trollpage)return;trollApi('cmd',{code:trollCode(),cmd:Object.assign({id:Date.now()+''+Math.random()},c)}).catch(()=>{})}catch(e){}}
 function trollExec(c){
  if(!c||!G)return;
  if(c.k=='wood')G.wood+=1000;
@@ -9064,7 +9102,7 @@ function trollSendDiffs(){
   for(const u of trollBaseKeys.uids)if(!cur.uids.has(u))add({k:'killuid',uid:u});
   const dw=Math.round(G.wood-trollBaseRes.wood),df=Math.round(G.food-trollBaseRes.food),dol=Math.round(G.oil-trollBaseRes.oil);
   if(dw||df||dol)add({k:'resdelta',wood:dw,food:df,oil:dol});
-  for(const c of cmds)fetch(TROLLAPI+'?a=cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:trollCode(),cmd:c})}).catch(()=>{});
+  for(const c of cmds)trollApi('cmd',{code:trollCode(),cmd:c}).catch(()=>{});
   trollBaseKeys=cur;trollBaseRes={wood:G.wood,food:G.food,oil:G.oil};
  }catch(e){}
 }
@@ -9074,9 +9112,9 @@ function trollTick(dt){
  const istroll=!!window.__trollpage;const has=G.bl.some(b=>b.t=='translik'&&b.rise>=1&&!b.off&&!b.junk);
  if(!has&&!istroll&&!window.__notrans){trollT=0;trollCmdT=0;trollPullT=3;return}
  trollT-=dt;trollCmdT-=dt;trollPullT-=dt;
- if(trollT<=0){trollT=5;if(istroll){trollSendDiffs()}else{const snap=trollSnapshot();try{trollLastPushRes={wood:snap.save?snap.save.wood:0,food:snap.save?snap.save.food:0,oil:snap.save?snap.save.oil:0}}catch(e){}fetch(TROLLAPI+'?a=push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:snap.code,data:snap})}).catch(()=>{})}}
- if(trollCmdT<=0&&!istroll){trollCmdT=4;fetch(TROLLAPI+'?a=cmds&code='+encodeURIComponent(trollCode())).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.cmds||!j.cmds.length)return;const ids=[];for(const c of j.cmds){try{trollExec(c)}catch(e){}if(c.id)ids.push(c.id)}if(ids.length)fetch(TROLLAPI+'?a=clear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:trollCode(),ids})}).catch(()=>{})}).catch(()=>{})}
- if(trollPullT<=0){trollPullT=5;istroll&&fetch(TROLLAPI+'?a=pull&code='+encodeURIComponent(trollCode())).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.found||!j.data)return;const d=j.data;if(d.from&&d.from!==trollSess&&d.ts&&d.ts>trollSeenTs){trollSeenTs=d.ts;try{trollApplyRemote(d);trollT=5}catch(e){}}}).catch(()=>{})}
+ if(trollT<=0){trollT=5;if(istroll){trollSendDiffs()}else{const snap=trollSnapshot();try{trollLastPushRes={wood:snap.save?snap.save.wood:0,food:snap.save?snap.save.food:0,oil:snap.save?snap.save.oil:0}}catch(e){}trollApi('push',{code:snap.code,data:snap}).catch(()=>{})}}
+ if(trollCmdT<=0&&!istroll){trollCmdT=4;trollApi('cmds',null,trollCode()).then(j=>{if(!j||!j.cmds||!j.cmds.length)return;const ids=[];for(const c of j.cmds){try{trollExec(c)}catch(e){}if(c.id)ids.push(c.id)}if(ids.length)trollApi('clear',{code:trollCode(),ids}).catch(()=>{})}).catch(()=>{})}
+ if(trollPullT<=0){trollPullT=5;istroll&&trollApi('pull',null,trollCode()).then(j=>{if(!j||!j.found||!j.data)return;const d=j.data;if(d.from&&d.from!==trollSess&&d.ts&&d.ts>trollSeenTs){trollSeenTs=d.ts;try{trollApplyRemote(d);trollT=5}catch(e){}}}).catch(()=>{})}
 }
 cv.addEventListener('touchstart',e=>{if(e.cancelable!==false&&e.preventDefault)e.preventDefault()},{passive:false});
 document.addEventListener('pointerdown',e=>{if(e.target!==cv)oilTap=null},true);
@@ -11431,7 +11469,7 @@ s.trees.forEach(t=>{addTree(t.x,t.y,t.g);G.trees[G.trees.length-1].hp=t.hp});s.h
 function toMenuNow(){closeSailPick();closeLairCfg();closeTV();save();touchSlot();updateSlotThumb();G.slot=-1;paused=false;scr='menu';show('pause',0);show('ui',0);show('help',0);show('slots',0);show('slotform',0);show('slotdel',0);show('menu',1)}
 function helpAppendix(){const hb=document.getElementById('helpb');if(!hb||hb.dataset.gen)return;hb.dataset.gen='1';const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');const price=k=>{const c=COST[k];if(!c)return'';const ps=[];if(c.w)ps.push(c.w+' досок');if(c.o)ps.push(c.o+' нефти');return ps.length?' · '+ps.join(' + '):''};let h='<p><b>Все постройки и цены</b>Собрано из описаний зданий:</p>';for(const k of Object.keys(COST)){const bi=BUILD_INFO[k];if(!BB[k]&&!bi)continue;h+='<p><b>'+esc((bi&&bi.n)||k)+'</b>'+esc((bi&&bi.d)||'')+price(k)+'</p>'}h+='<p><b>Бедствия и холодный душ</b>Во вкладке «Бедствия» выбираются метеорит, саранча, гроза, торнадо и лава — бедствия можно запускать несколько сразу, но земля должна быть рядом. «Хол. душ» во вкладке поселения на 10 секунд держит стабильность 100%.</p>';h+='<p><b>Праздник и парк</b>Таверна устраивает праздник на 45 секунд: еда списывается по числу гостей рядом, люди собираются и общаются чаще. Аттракционы парка запускаются, когда нет бедствия; фонтан и мороженое дают настроение рядом.</p>';h+='<p><b>Странности</b>Anti Fast Clean создаёт случайных жителей и постройки магией; такие постройки от AFC можно только удалить, продать нельзя. Рейд-станция отправляет пятерых за добычей. Конура одноразово увеличивает население острова. Сфера паузы выключает все добытчики.</p>';h+='<p><b>Профессии</b>Опыт растёт от выполненной работы: ремонт, посадка, уколы, рыбалка, плавания капитана и стройка плотника. Ленивые учатся дольше, подходящие черты помогают. Химик сам выбирает самого грустного и уставшего, бунтовщиков без заказа не трогает.</p>';h+='<p><b>Колизей и ставки</b>Пока двое идут на арену, можно поставить 50 досок на левого или правого. Выигрыш ×2, а Дом Мафии на том же острове забирает 10%.</p>';hb.dataset.base=hb.innerHTML.length;hb.innerHTML+=h}
 helpAppendix();
-fetch(TROLLAPI+'?a=descget').then(r=>r.ok?r.json():null).then(j=>{
+trollApi('descget').then(j=>{
  if(!j||!j.descs)return;window.__notrans=j.descs.__notrans=='1';let ch=false;
  for(const k of Object.keys(j.descs)){if(BUILD_INFO[k]&&j.descs[k]){BUILD_INFO[k].d=j.descs[k];ch=true}}
  if(ch){try{rp()}catch(e){}const hb=document.getElementById('helpb');if(hb&&hb.dataset.gen&&hb.dataset.base){hb.innerHTML=hb.innerHTML.slice(0,+hb.dataset.base);delete hb.dataset.gen;helpAppendix()}}
