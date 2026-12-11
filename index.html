@@ -7336,7 +7336,8 @@ function update(dt){
    const step=Math.min(d,80*(sh.war?1.45:sh.pirate?1.1:1)*(1+.045*Math.sin(time*.9+sid*3))*dt);
    const nx=sh.x+Math.cos(sh.ang)*step,ny=sh.y+Math.sin(sh.ang)*step;
    if(shipClear(nx,ny,5)){sh.x=nx;sh.y=ny}
-   else{const fx=sh.x+dx/d*step,fy=sh.y+dy/d*step;if(shipClear(fx,fy,5)||shipWater(fx,fy)){sh.x=fx;sh.y=fy;sh.ang=Math.atan2(dy,dx)}}
+   else{const fx=sh.x+dx/d*step,fy=sh.y+dy/d*step;if(shipClear(fx,fy,5)||shipWater(fx,fy)){sh.x=fx;sh.y=fy;sh.ang=Math.atan2(dy,dx)}
+    else if(sh.pirate||sh.war){const base=Math.atan2(dy,dx);let moved=0;for(const sgn of[1,-1]){const a=base+sgn*1.0;const tx=sh.x+Math.cos(a)*step,ty=sh.y+Math.sin(a)*step;if(shipClear(tx,ty,5)){sh.x=tx;sh.y=ty;sh.ang=a;moved=1;break}}if(moved)sh.dist=(sh.dist||0)+step}}
    sh.dist=(sh.dist||0)+step;
   }
   if(sh.sink&&sh.phase==='sail'&&sh.dist>=sh.sinkAt)shipBeginSink(sh);
@@ -7360,7 +7361,7 @@ function update(dt){
   if(wk.length>220)wk.splice(0,wk.length-220);
   if(g.camShip===sh){const ck=Math.min(1,dt*3.2);cam.x+=(sh.x-cam.x)*ck;cam.y+=(sh.y-cam.y)*ck;cam.z+=(1.25-cam.z)*Math.min(1,dt*1.8);clampCam()}
   if(Math.random()<dt*16)PA.push({x:sh.x-Math.cos(sh.ang)*20,y:sh.y+3-Math.sin(sh.ang)*20,vx:(Math.random()-.5)*8,vy:-3-Math.random()*6,l:.7,m:1.2,c:'#dff4ff',s:2,k:0});
-  if(sh.phase!=='sink'&&(!sh.path.length||sh.t>90)){arriveShip(g,sh,i);continue}
+  if(sh.phase!=='sink'&&!sh.pirate&&!sh.war&&(!sh.path.length||sh.t>90)){arriveShip(g,sh,i);continue}
  }
  raftTick(g,dt);
  pathTick(g,dt);
@@ -9270,7 +9271,7 @@ function warShipSteer(g,sh,dt){
   const pir=g.sails.filter(s=>s.pirate&&s.phase=='sail').sort((a,b)=>Math.hypot(a.x-sh.x,a.y-sh.y)-Math.hypot(b.x-sh.x,b.y-sh.y))[0];
   if(pir){
    const d=Math.hypot(pir.x-sh.x,pir.y-sh.y);
-   sh.path=d>190?[[pir.x,pir.y]]:[];
+   sh.path=d>190?[waterNear(pir.x,pir.y,46)||[pir.x,pir.y]]:[];
    if(d<230&&sh.fireT<=0){sh.fireT=2.6;warFireAt(sh,pir.x,pir.y);warHitShip(g,pir,10,sh)}
    return;
   }
@@ -9283,14 +9284,14 @@ function warShipSteer(g,sh,dt){
   if(sh.patT<=0||!sh.path||!sh.path.length){
    sh.patT=40+Math.random()*40;
    const is=ISL[Math.random()*ISL.length|0];
-   if(is){const pt=waterNear(is.x0+is.size/2+(Math.random()-.5)*is.size,is.y0+is.size/2+(Math.random()-.5)*is.size,260);sh.path=pt?[pt]:[[is.x0+is.size/2,is.y0+is.size/2]]}
+   if(is){const pt=waterNear(is.x0+is.size/2+(Math.random()-.5)*is.size,is.y0+is.size/2+(Math.random()-.5)*is.size,260);sh.path=pt?[pt]:(sh.dockPt?[sh.dockPt]:[])}
   }
   return;
  }
  const civ=g.sails.filter(s=>s.phase=='sail'&&!s.pirate&&!s.war).sort((a,b)=>Math.hypot(a.x-sh.x,a.y-sh.y)-Math.hypot(b.x-sh.x,b.y-sh.y))[0];
  if(civ&&Math.hypot(civ.x-sh.x,civ.y-sh.y)<520){
   const d=Math.hypot(civ.x-sh.x,civ.y-sh.y);
-  sh.path=d>175?[[civ.x,civ.y]]:[];
+  sh.path=d>175?[waterNear(civ.x,civ.y,46)||[civ.x,civ.y]]:[];
   if(d<210&&sh.fireT<=0){sh.fireT=3;warFireAt(sh,civ.x,civ.y);warHitShip(g,civ,15,sh)}
   return;
  }
@@ -9299,7 +9300,8 @@ function warShipSteer(g,sh,dt){
  if(bestIs){
   const cx=bestIs.x0+bestIs.size/2,cy=bestIs.y0+bestIs.size/2;
   const ang=Math.atan2(sh.y-cy,sh.x-cx);
-  const ax=cx+Math.cos(ang)*(bestIs.size/2+70),ay=cy+Math.sin(ang)*(bestIs.size/2+70);
+  let ax=cx+Math.cos(ang)*(bestIs.size/2+70),ay=cy+Math.sin(ang)*(bestIs.size/2+70);
+  const _wp=waterNear(ax,ay,120);if(_wp){ax=_wp[0];ay=_wp[1]}
   const d=Math.hypot(ax-sh.x,ay-sh.y);
   sh.path=d>18?[[ax,ay]]:[];
   if(d<42&&sh.fireT<=0){sh.fireT=3.2;warShootIsland(g,sh,bestIs)}
