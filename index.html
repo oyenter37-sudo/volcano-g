@@ -1828,6 +1828,7 @@ function startRebel(p){const g=G;if(!g||G.kon)return;if(window.__trollpage){try{
  const r=p&&L.includes(p)?p:(L.sort((a,b)=>((a.md??70)-16*trN(a,'aking')+16*trN(a,'cheer'))-((b.md??70)-16*trN(b,'aking')+16*trN(b,'cheer')))[0]);
  if(!r){toast('Нет подходящих жителей для восстания');return}
  release(r);if(r.sl){r.sl.n=0;r.sl=null}r.sel=0;r.reb=1;r.st='rebel';r.t=0;r.vic=null;
+ if(r.pirate==null){const _is=islAt(r.x,r.y);const _hp=_is&&g.bl.some(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is);r.pirate=(_hp&&Math.random()<.5)?1:0;if(r.pirate){r.st='idle';r.t=.2;toast('Бунтовщик решил стать пиратом и идёт к порту!')}}
  const rc=g.people.filter(q=>q.reb&&!q.dead).length;
  puff(r.x,r.y-14,12,'#e02020');sfx('alarm');toast('ВОССТАНИЕ! Бунтовщик (#'+rc+') начал кидать людей в вулкан!');rp()}
 function kingTick(g,dt){
@@ -7220,6 +7221,8 @@ function update(dt){
   else if(p.st=='admgo'){const r=mv(p,dt,30);if(r==1){if(p.admB){p.hid=1;p.st='admwait';p.t=0}else{p.st='idle';p.t=.3}}else if(r==2){p.admB=null;p.st='idle';p.t=.3}}
   else if(p.st=='admwait'){}
   else if(p.st=='soldgo'){const r=mv(p,dt,34);if(r==1)soldBoard(p);else if(r==2){p.soldier=0;p.st='idle';p.t=.3}}
+  else if(p.st=='pirgo'){const r=mv(p,dt,30);if(r==1){p.st='pirwait';p.t=1+Math.random()*2}else if(r==2){p.st='idle';p.t=.3}}
+  else if(p.st=='pirwait'){p.t-=dt;if(p.t<=0){p.st='idle';p.t=.5}}
   else if(p.st=='eat'){p.t+=dt;if(Math.random()<dt*12)PA.push({x:p.x+(Math.random()-.5)*6,y:p.y-12,vx:0,vy:-14,l:.6,m:.6,c:'#d9503c',s:2,k:0});if(p.t>=1){p.st='idle';p.t=.3}}
   else if(p.st=='chop'){const t=p.tree;if(p.hu<40&&p.t==0&&(g.food>0||g.slimes.some(s=>!s.n))){release(p);p.st='idle';p.t=0;continue}if(!t||t.dead){release(p);p.st='idle';p.t=.3;continue}
    p.t+=dt;if(p.t>=(1.4-.3*(p.ax|0))*(1.25-.5*(p.md??70)/100)*Math.pow(.7,trN(p,'lumb'))*(p.chemT>time?1/3:1)/(gamerOn(p)?1+trN(p,'gamer'):1)){p.t=0;const aw=chopYield(p,Math.min(.9,.3*g.bl.filter(b=>b.t=='store'&&b.rise>=1).length));g.wood+=aw;g.qc=(g.qc||0)+aw;t.hp--;t.sh=.25;sfx('chop',t.x,t.y);FL.push({x:t.x,y:t.y-16,l:1});puff(t.x,t.y-8,3,'#c8924f');
@@ -7278,7 +7281,12 @@ function update(dt){
   else if(p.st=='jump'){p.jt+=dt;p.an+=dt*22;const u=Math.min(1,p.jt/p.jT),jx=p.jtx??C,jy=p.jty??C;p.x=p.jx+(jx-p.jx)*u;p.y=p.jy+(jy-6-p.jy)*u;p.jz=Math.sin(u*Math.PI)*40;p.dir=jx<p.jx?-1:1;
    if(Math.random()<dt*45)PA.push({x:p.x,y:p.y-p.jz-4,vx:(Math.random()-.5)*20,vy:-10-Math.random()*20,l:.5,m:.5,c:['#ff7a1a','#ffd23a','#fff'][Math.random()*3|0],s:2,k:0});
    if(u>=1)sacBurn(p)}
-  if(p.reb&&p.st!='rebel'&&p.st!='rthrow'&&p.st!='rgrab'&&p.st!='rslam'&&p.st!='jump'&&p.st!='held'){release(p);if(p.sl){p.sl.n=0;p.sl=null}p.st='rebel'}
+  if(p.reb&&p.pirate&&!p.sail&&!p.hid&&p.st!='held'&&p.st!='jump'&&p.st!='pirgo'&&p.st!='pirwait'&&p.st!='board'){
+   const _is=islAt(p.x,p.y);const _port=_is?g.bl.find(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is):null;
+   if(_port){release(p);if(p.sl){p.sl.n=0;p.sl=null}p.vic=null;go(p,_port.x+(Math.random()-.5)*12,_port.y+7,'pirgo')}
+   else if(p.st!='rebel'){release(p);if(p.sl){p.sl.n=0;p.sl=null}p.st='rebel'}
+  }
+  else if(p.reb&&!p.pirate&&p.st!='rebel'&&p.st!='rthrow'&&p.st!='rgrab'&&p.st!='rslam'&&p.st!='jump'&&p.st!='held'){release(p);if(p.sl){p.sl.n=0;p.sl=null}p.st='rebel'}
   if(p===g.king&&p.tyr&&(p.st=='idle'||p.st=='chop'||p.st=='eat'||p.st=='hunt'||p.st=='fight')){release(p);if(p.sl){p.sl.n=0;p.sl=null}p.st='tyrant'}}
  if(g.people.some(p=>p.dead)){for(const p of g.people)if(p.dead){
   if((p.dead==2||p.dead==3)&&!p.sac&&!p.toughNo&&trN(p,'tough')&&Math.random()<1-Math.pow(.7,trN(p,'tough'))){p.dead=0;p.hid=0;p.hu=Math.max(10,p.hu);p.st='idle';p.t=.5;p.sel=0;puff(p.x,p.y-6,14,'#e0413a');toast('Живучий пережил смертельный удар!');continue}
@@ -7658,7 +7666,7 @@ function drawSailTargets(){
 }
 function shipSetSail(sh){
  if(!sh||sh.phase!=='wait')return;
- sh.phase='sail';sh.t=0;for(const p of sh.people||[])if(p.prof=='captain')profGain(p,12);if((sh.people||[]).some(p=>p.reb)){sh.pirate=1;sh.hp=30;sh.fireT=2;pirateFirstToast()}
+ sh.phase='sail';sh.t=0;for(const p of sh.people||[])if(p.prof=='captain')profGain(p,12);if((sh.people||[]).some(p=>p.reb&&p.pirate)){sh.pirate=1;sh.hp=30;sh.fireT=2;pirateFirstToast()}
  if(sh.pirate)sh.sink=false;if(sh.sink==null){
   const lf=lighthouseOnIsl(ISL[sh.from]),lt=lighthouseOnIsl(ISL[sh.to]);
   const chance=.2*Math.pow(.3,(lf?1:0)+(lt?1:0));
@@ -8711,7 +8719,7 @@ function draw(){
   else if(k==2){const m=o.st=='go'||o.st=='wander'||o.st=='brgo'||o.st=='hunt'||o.st=='ugo'||o.st=='cmd'||o.st=='bellgo'||o.st=='vgo'||o.st=='jump'||o.st=='rebel'||o.st=='rthrow'||o.st=='tyrant'||o.st=='tthrow'||o.st=='colgo'||o.st=='learn'||o.st=='profgo'||o.st=='gdiggo'||o.st=='gplantgo'||o.st=='chemgo';
    if(o.khit>0)o.khit=Math.max(0,o.khit-.016);
    if(o.sel){const c=(time*6|0)&1?'#ffe14a':'#fff';cx.fillStyle=c;const x=Math.round(o.x),y=Math.round(o.y);cx.fillRect(x-5,y-2,10,1);cx.fillRect(x-5,y+1,10,1);cx.fillRect(x-6,y-1,1,2);cx.fillRect(x+5,y-1,1,2)}
-   if(o.chemT>time)dChemAura(cx,o);axc=AXC[o.ax|0];const KG=o===G.king;if(KG)dCape(cx,o.x,o.y-(o.jz|0),o.dir,m,o.an|0);dPerson(cx,o.x,o.y-(o.jz|0),o.khit>0?'#fff':o.soldier?'#2a4a7a':(KG?(o.tyr?'#b31212':'#6b2fd1'):SH[o.c]),o.dir,m,o.an|0,o.st=='chop'||o.st=='fight'||o.st=='rfight',o.t,o.soldier?1:0);if(o.prof=='gardener'&&(o.st=='gdig'||o.st=='gplant'))dGardenTool(cx,o);if(o.doshik)dDoshik(cx,o);if(o.prof=='chemist'&&(o.st=='cheminject'||o.st=='chemgo'))dChemTool(cx,o);if(o.crown&&!KG){const xx=Math.round(o.x),yy=Math.round(o.y-(o.jz|0)-16-Math.round(Math.sin(time*2+o.x)*1.5));cx.fillStyle='rgba(205,235,255,.18)';cx.fillRect(xx-7,yy-4,15,13);dChampCrown(cx,xx,yy);if(((time*3)|0)%2==0){cx.fillStyle='#eafff6';cx.fillRect(xx-8,yy-2,1,1);cx.fillRect(xx+7,yy-6,1,1)}}if(KG){dRoyal(cx,o.x,o.y-(o.jz|0),o.dir,m,o.an|0);if(o.tyr)dFlag(cx,o.x,o.y-(o.jz|0)-32);if(o.khp&&o.khp<6){const x=Math.round(o.x),y=Math.round(o.y);cx.fillStyle='#1a0d08';cx.fillRect(x-6,y-31,12,3);cx.fillStyle='#ff3030';cx.fillRect(x-5,y-30,Math.max(1,Math.round(10*o.khp/6)),1)}}if(o.reb)dFlag(cx,o.x,o.y-16);if(o.st=='jump'){cx.font='6px "Press Start 2P",monospace';cx.textAlign='center';cx.lineWidth=2;cx.strokeStyle='#1a0d08';cx.fillStyle='#fff';const tx=Math.round(o.x+Math.sin(time*40)*1.5),ty=Math.round(o.y-(o.jz|0)-16);cx.strokeText(o.scr,tx,ty);cx.fillText(o.scr,tx,ty);cx.textAlign='start'}else if(!KG&&!o.reb&&!o.chatT&&!o.crown){const md=o.md??70;if(md>=82||md<=30)dMood(cx,o.x,o.y-15,md)}else if(o===G.kcand){cx.globalAlpha=.55;dCrown(cx,Math.round(o.x),Math.round(o.y)-15);cx.globalAlpha=1}
+   if(o.chemT>time)dChemAura(cx,o);axc=AXC[o.ax|0];const KG=o===G.king;if(KG)dCape(cx,o.x,o.y-(o.jz|0),o.dir,m,o.an|0);dPerson(cx,o.x,o.y-(o.jz|0),o.khit>0?'#fff':o.soldier?'#2a4a7a':(KG?(o.tyr?'#b31212':'#6b2fd1'):SH[o.c]),o.dir,m,o.an|0,o.st=='chop'||o.st=='fight'||o.st=='rfight',o.t,o.soldier?1:0);if(o.pirate){cx.fillStyle='#c93a3a';cx.fillRect(Math.round(o.x)-2,Math.round(o.y-(o.jz|0))-12,4,2);cx.fillStyle='#c93a3a';cx.fillRect(Math.round(o.x)+2,Math.round(o.y-(o.jz|0))-11,2,1)}if(o.prof=='gardener'&&(o.st=='gdig'||o.st=='gplant'))dGardenTool(cx,o);if(o.doshik)dDoshik(cx,o);if(o.prof=='chemist'&&(o.st=='cheminject'||o.st=='chemgo'))dChemTool(cx,o);if(o.crown&&!KG){const xx=Math.round(o.x),yy=Math.round(o.y-(o.jz|0)-16-Math.round(Math.sin(time*2+o.x)*1.5));cx.fillStyle='rgba(205,235,255,.18)';cx.fillRect(xx-7,yy-4,15,13);dChampCrown(cx,xx,yy);if(((time*3)|0)%2==0){cx.fillStyle='#eafff6';cx.fillRect(xx-8,yy-2,1,1);cx.fillRect(xx+7,yy-6,1,1)}}if(KG){dRoyal(cx,o.x,o.y-(o.jz|0),o.dir,m,o.an|0);if(o.tyr)dFlag(cx,o.x,o.y-(o.jz|0)-32);if(o.khp&&o.khp<6){const x=Math.round(o.x),y=Math.round(o.y);cx.fillStyle='#1a0d08';cx.fillRect(x-6,y-31,12,3);cx.fillStyle='#ff3030';cx.fillRect(x-5,y-30,Math.max(1,Math.round(10*o.khp/6)),1)}}if(o.reb)dFlag(cx,o.x,o.y-16);if(o.st=='jump'){cx.font='6px "Press Start 2P",monospace';cx.textAlign='center';cx.lineWidth=2;cx.strokeStyle='#1a0d08';cx.fillStyle='#fff';const tx=Math.round(o.x+Math.sin(time*40)*1.5),ty=Math.round(o.y-(o.jz|0)-16);cx.strokeText(o.scr,tx,ty);cx.fillText(o.scr,tx,ty);cx.textAlign='start'}else if(!KG&&!o.reb&&!o.chatT&&!o.crown){const md=o.md??70;if(md>=82||md<=30)dMood(cx,o.x,o.y-15,md)}else if(o===G.kcand){cx.globalAlpha=.55;dCrown(cx,Math.round(o.x),Math.round(o.y)-15);cx.globalAlpha=1}
    if(o.chatT>0&&o.chatLine)drawChatBubble(cx,o.x,o.y-(o.jz|0)-(KG?40:24),o.chatLine,o.chatKind);if(o.sayT>0&&o.sayLine)drawChatBubble(cx,o.x,o.y-(o.jz|0)-(KG?48:30),o.sayLine,'');
    if(o.hu<55){const x=Math.round(o.x),y=Math.round(o.y);cx.fillStyle='#1a0d08';cx.fillRect(x-4,y-17,8,3);cx.fillStyle=o.hu<25?'#ff4040':'#ffb02e';cx.fillRect(x-3,y-16,Math.max(1,Math.round(6*o.hu/55)),1)}
    if(o.sel&&o.prof&&IPROF[o.prof]){const px=Math.round(o.x),py=Math.round(o.y-(o.jz|0)-((o.chatT>0&&o.chatLine)?(KG?66:52):41));cx.fillStyle='rgba(26,13,8,.65)';cx.fillRect(px-7,py-1,14,13);cx.drawImage(IPROF[o.prof].c,px-5,py+1,10,10)}
@@ -9301,8 +9309,8 @@ function pirateAmbientTick(dt){
  if(G.sails.filter(s=>s.pirate&&s.phase!='sink').length>=2)return;
  for(const port of G.bl.filter(b=>b.t=='port'&&b.rise>=1)){
   const is=islAt(port.x,port.y);if(!is)continue;
-  const rebels=G.people.filter(p=>p.reb&&!p.dead&&!p.hid&&!p.sail&&p.st!='held'&&p.st!='jump'&&islAt(p.x,p.y)===is);
-  if(rebels.length<2)continue;
+  const rebels=G.people.filter(p=>p.reb&&p.pirate&&!p.dead&&!p.hid&&!p.sail&&p.st!='held'&&p.st!='jump'&&islAt(p.x,p.y)===is);
+  if(rebels.length<1)continue;
   const sh=makeWarShip(port,'pirate');
   for(const p of rebels.slice(0,3)){p.hid=1;p.sail=sh;p.st='onboard';p.sel=0;sh.people.push(p);sh.crew=(sh.crew||0)+1}
   pirateFirstToast();
