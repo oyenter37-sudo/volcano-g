@@ -2539,7 +2539,7 @@ function tryBuildAt(x,y){
  }else if(!validH({x,y,k})){toast('Здесь нельзя строить');return}
  const his=islAt(x,y);
  if(!islBuildable(his)){toast(ISL_LOCK_TXT);return}
- if(k==='port'&&carpCountOnIsl(his)<1){portNoCarpToast(x,y);return}
+ if(k==='port'&&!G.sandbox&&carpCountOnIsl(his)<1){portNoCarpToast(x,y);return}
  if(G.wood<need.w){toast('Не хватает досок');return}
  if(G.oil<need.o){toast('Не хватает нефти');return}
  if(need.w)G.wood-=need.w;
@@ -8816,7 +8816,7 @@ function radialBuild(it,w){
  if(!validH({x:w.x,y:w.y,k:it.k})){toast('Здесь нельзя строить');return}
  if(!islBuildable(islAt(w.x,w.y))){toast(ISL_LOCK_TXT);return}
  if(it.k==='vstatue'&&vstatueAlreadyHere(w.x,w.y)){vstatueLimitToast(w.x,w.y);return}
- if(it.k==='port'&&carpCountOnIsl(islAt(w.x,w.y))<1){portNoCarpToast(w.x,w.y);return}
+ if(it.k==='port'&&!G.sandbox&&carpCountOnIsl(islAt(w.x,w.y))<1){portNoCarpToast(w.x,w.y);return}
  if(G.wood<need.w){toast('Не хватает досок');return}
  if(G.oil<need.o){toast('Не хватает нефти');return}
  if(need.w)G.wood-=need.w;
