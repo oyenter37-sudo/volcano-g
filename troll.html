@@ -7229,8 +7229,18 @@ function update(dt){
   }
   else if(p.st=='admgo'){const r=mv(p,dt,30);if(r==1){if(p.admB){p.hid=1;p.st='admwait';p.t=0}else{p.st='idle';p.t=.3}}else if(r==2){p.admB=null;p.st='idle';p.t=.3}}
   else if(p.st=='admwait'){}
-  else if(p.st=='soldgo'){const r=mv(p,dt,34);if(r==1)soldBoard(p);else if(r==2){p.soldier=0;p.st='idle';p.t=.3}}
-  else if(p.st=='pirgo'){const r=mv(p,dt,30);if(r==1){p.st='pirwait';p.t=1+Math.random()*2;try{const _is=islAt(p.x,p.y);const _port=_is?G.bl.find(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is):null;if(_port)pirateTrySpawnAtPort(_port)}catch(e){}}else if(r==2){p.st='idle';p.t=.3}}
+  else if(p.st=='soldgo'){const r=mv(p,dt,34);
+   if(r==1)soldBoard(p);
+   else if(r==2){const _is=islAt(p.x,p.y);const _port=_is?G.bl.find(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is):null;
+    if(_port&&Math.hypot(p.x-_port.x,p.y-_port.y)<70)soldBoard(p);
+    else{p.soldier=0;p.st='idle';p.t=.3}}
+  }
+  else if(p.st=='pirgo'){const r=mv(p,dt,30);
+   let _port=null;try{const _is=islAt(p.x,p.y);_port=_is?G.bl.find(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is):null}catch(e){}
+   if(r==1||(r==2&&_port&&Math.hypot(p.x-_port.x,p.y-_port.y)<70)){
+    p.st='pirwait';p.t=1+Math.random()*2;try{if(_port)pirateTrySpawnAtPort(_port)}catch(e){}
+   }else if(r==2){p.st='idle';p.t=.3}
+  }
   else if(p.st=='pirwait'){p.t-=dt;if(p.t<=0){p.st='idle';p.t=.5}}
   else if(p.st=='eat'){p.t+=dt;if(Math.random()<dt*12)PA.push({x:p.x+(Math.random()-.5)*6,y:p.y-12,vx:0,vy:-14,l:.6,m:.6,c:'#d9503c',s:2,k:0});if(p.t>=1){p.st='idle';p.t=.3}}
   else if(p.st=='chop'){const t=p.tree;if(p.hu<40&&p.t==0&&(g.food>0||g.slimes.some(s=>!s.n))){release(p);p.st='idle';p.t=0;continue}if(!t||t.dead){release(p);p.st='idle';p.t=.3;continue}
@@ -7296,7 +7306,7 @@ function update(dt){
   }
   if(p.reb&&p.pirate&&!p.sail&&!p.hid&&p.st!='held'&&p.st!='jump'&&p.st!='pirgo'&&p.st!='pirwait'&&p.st!='board'){
    const _is=islAt(p.x,p.y);const _port=_is?g.bl.find(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is):null;
-   if(_port){release(p);if(p.sl){p.sl.n=0;p.sl=null}p.vic=null;go(p,_port.x+(Math.random()-.5)*12,_port.y+7,'pirgo')}
+   if(_port){release(p);if(p.sl){p.sl.n=0;p.sl=null}p.vic=null;const _pp=portWalkSpot(_port);go(p,_pp[0],_pp[1],'pirgo')}
    else if(p.st!='rebel'){release(p);if(p.sl){p.sl.n=0;p.sl=null}p.st='rebel'}
   }
   else if(p.reb&&!p.pirate&&p.st!='rebel'&&p.st!='rthrow'&&p.st!='rgrab'&&p.st!='rslam'&&p.st!='jump'&&p.st!='held'){release(p);if(p.sl){p.sl.n=0;p.sl=null}p.st='rebel'}
@@ -9190,8 +9200,18 @@ function pirateFirstToast(){
  if(G.pirateSeen)return;G.pirateSeen=1;
  try{showBigToast('<img src="'+ICO.admiralty+'" class="ntic"> <span style="color:#ffd24a">Пираты!</span>\nВосставшие на корабле стали пиратами и обстреливают суда и острова.\nПострой <span style="color:#ffd24a">Адмиралтейство</span> — отправь туда людей, они выйдут солдатами и уйдут на фрегате из порта.')}catch(e){}
 }
+function warShipSpawn(port){
+ const DDR=[[1,0],[-1,0],[0,1],[0,-1]][port.pdir|0]||[0,1];
+ const bx=port.x+DDR[0]*36,by=port.y+DDR[1]*36;
+ if(shipClear(bx,by,10))return [bx,by];
+ for(let r=16;r<=150;r+=6)for(let a=0;a<6.283;a+=.32){
+  const x=bx+Math.cos(a)*r,y=by+Math.sin(a)*r;
+  if(shipClear(x,y,10))return [x,y];
+ }
+ return waterNear(bx,by,180)||[port.x,port.y-4];
+}
 function makeWarShip(port,kind){
- const st=waterNear(port.x,port.y,90)||[port.x,port.y-4];
+ const st=warShipSpawn(port);
  const isl=islAt(port.x,port.y);
  const sh={id:Math.random(),x:st[0],y:st[1],tx:st[0],ty:st[1],ang:Math.atan2(st[1]-port.y,st[0]-port.x),path:[],land:[port.x,port.y],phase:'sail',people:[],boarded:0,t:0,from:isl?isl.id:0,to:isl?isl.id:0,pirate:kind=='pirate'?1:0,war:kind=='war'?1:0,docked:kind=='war'?1:0,hp:kind=='war'?50:30,hpMax:kind=='war'?50:30,crew:0,homePort:{x:port.x,y:port.y},dockPt:st,fireT:2,patT:0,patAge:0};
  G.sails.push(sh);return sh;
@@ -9210,8 +9230,8 @@ function admSendTeam(adm,list){
   p.learn=null;p.chemTgt=null;p.chemT=0;p.chemCd=0;if(p.profTgt){if(p.profTgt.byR===p)p.profTgt.byR=null;p.profTgt=null;p.profWork=0}
   if(p.house){const h=p.house;if(G.houses.includes(h)&&houseSlotOf(h,p))houseLeave(h,p)}
   p.sel=0;p.admB=adm;p.st='admgo';
-  const a=Math.random()*6.283,r=4+Math.random()*10;
-  go(p,adm.x+Math.cos(a)*r,adm.y+8+Math.sin(a)*r*.4,'admgo');sent++;
+  const _ap=portWalkSpot(adm);
+  go(p,_ap[0],_ap[1],'admgo');sent++;
  }
  if(sent)toast('Люди идут в адмиралтейство: '+sent+' чел.');
 }
@@ -9225,16 +9245,31 @@ function admTick(g,o,dt){
     const port=g.bl.find(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===is);
     p.hid=0;p.admB=null;p.st='idle';p.t=.3;
     if(!port)continue;
-    p.soldier=1;p.x=o.x+(Math.random()-.5)*16;p.y=o.y+9;p.sx=p.x;p.sy=p.y;
+    const _ap=portWalkSpot(o);p.soldier=1;p.x=_ap[0]+(Math.random()-.5)*8;p.y=_ap[1]+(Math.random()-.5)*4;p.sx=p.x;p.sy=p.y;
     release(p);
-    go(p,port.x+(Math.random()-.5)*10,port.y+7,'soldgo');
+    const _sp=portWalkSpot(port);go(p,_sp[0],_sp[1],'soldgo');
    }
   }
  }
 }
+function portWalkSpot(port){
+ const is=islAt(port.x,port.y);
+ for(let k=0;k<30;k++){
+  const a=Math.random()*6.283,r=4+Math.random()*16;
+  const x=port.x+Math.cos(a)*r,y=port.y+5+Math.sin(a)*r*.45;
+  if(walk(x,y)&&(!is||islAt(x,y)===is))return [x,y];
+ }
+ for(let r=4;r<44;r+=3)for(let a=0;a<6.283;a+=.35){
+  const x=port.x+Math.cos(a)*r,y=port.y+5+Math.sin(a)*r*.45;
+  if(walk(x,y)&&(!is||islAt(x,y)===is))return [x,y];
+ }
+ return [port.x,port.y];
+}
 function soldBoard(p){
  const is=islAt(p.x,p.y);
- const port=G.bl.find(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===is);
+ let port=is?G.bl.find(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===is):null;
+ if(!port){const near=G.bl.filter(b=>b.t=='port'&&b.rise>=1).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+  if(near&&Math.hypot(near.x-p.x,near.y-p.y)<140)port=near}
  if(!port){p.soldier=0;p.st='idle';p.t=.3;return}
  let sh=G.sails.find(s=>s.war&&s.phase!='sink'&&s.homePort&&s.homePort.x===port.x&&s.homePort.y===port.y);
  if(!sh)sh=makeWarShip(port,'war');
@@ -9243,7 +9278,8 @@ function soldBoard(p){
 }
 function dockFrigate(g,sh){
  sh.docked=1;sh.path=[];sh.patAge=0;sh.patT=0;sh.hp=sh.hpMax||50;sh.fireT=2;
- for(const p of sh.people||[]){if(p.dead)continue;p.hid=0;p.sail=null;p.soldier=0;p.st='idle';p.t=.5;p.x=sh.homePort.x+(Math.random()-.5)*16;p.y=sh.homePort.y+6+Math.random()*6;p.sx=p.x;p.sy=p.y}
+ const _dp=portWalkSpot(sh.homePort);
+ for(const p of sh.people||[]){if(p.dead)continue;p.hid=0;p.sail=null;p.soldier=0;p.st='idle';p.t=.5;p.x=_dp[0]+(Math.random()-.5)*10;p.y=_dp[1]+(Math.random()-.5)*6;p.sx=p.x;p.sy=p.y}
  sh.people=[];sh.crew=0;
  toast('Фрегат вернулся в порт, солдаты сошли на берег');addNews('фрегат вернулся в порт',sh.x,sh.y);sfx('whoosh',sh.x,sh.y);
 }
@@ -9338,12 +9374,19 @@ function warShipSteer(g,sh,dt){
  for(const is of ISL){if(!is.Wd)continue;if(!g.people.some(p=>!p.dead&&islAt(p.x,p.y)===is))continue;const d=Math.hypot(is.x0+is.size/2-sh.x,is.y0+is.size/2-sh.y);if(d<bd){bd=d;bestIs=is}}
  if(bestIs){
   const cx=bestIs.x0+bestIs.size/2,cy=bestIs.y0+bestIs.size/2;
-  const ang=Math.atan2(sh.y-cy,sh.x-cx);
-  let ax=cx+Math.cos(ang)*(bestIs.size/2+70),ay=cy+Math.sin(ang)*(bestIs.size/2+70);
-  const _wp=waterNear(ax,ay,120);if(_wp){ax=_wp[0];ay=_wp[1]}
-  const d=Math.hypot(ax-sh.x,ay-sh.y);
-  sh.path=d>18?[[ax,ay]]:[];
-  if(d<42&&sh.fireT<=0){sh.fireT=3.2;warShootIsland(g,sh,bestIs)}
+  if(sh.siegeIs!==bestIs.id){sh.siegeIs=bestIs.id;sh.reposT=0}
+  sh.reposT=(sh.reposT||0)-dt;
+  if(sh.reposT<=0){
+   sh.reposT=26+Math.random()*22;
+   const cur=Math.atan2(sh.y-cy,sh.x-cx);
+   const ang=cur+(0.8+Math.random()*1.5)*(Math.random()<.5?1:-1);
+   let ax=cx+Math.cos(ang)*(bestIs.size*.5+95),ay=cy+Math.sin(ang)*(bestIs.size*.5+95);
+   const _wp=waterNear(ax,ay,180);if(_wp){ax=_wp[0];ay=_wp[1]}
+   const d=Math.hypot(ax-sh.x,ay-sh.y);
+   sh.path=d>30?(shipPath(sh.x,sh.y,ax,ay)||[[ax,ay]]):[];
+  }
+  const dc=Math.hypot(sh.x-cx,sh.y-cy);
+  if(dc<bestIs.size*.5+180&&sh.fireT<=0){sh.fireT=3.2;warShootIsland(g,sh,bestIs)}
  }
 }
 function pirateTrySpawnAtPort(port){
