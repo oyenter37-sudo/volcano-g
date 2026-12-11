@@ -1828,7 +1828,7 @@ function startRebel(p){const g=G;if(!g||G.kon)return;if(window.__trollpage){try{
  const r=p&&L.includes(p)?p:(L.sort((a,b)=>((a.md??70)-16*trN(a,'aking')+16*trN(a,'cheer'))-((b.md??70)-16*trN(b,'aking')+16*trN(b,'cheer')))[0]);
  if(!r){toast('Нет подходящих жителей для восстания');return}
  release(r);if(r.sl){r.sl.n=0;r.sl=null}r.sel=0;r.reb=1;r.st='rebel';r.t=0;r.vic=null;
- if(r.pirate==null){const _is=islAt(r.x,r.y);const _hp=_is&&g.bl.some(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is);r.pirate=(_hp&&Math.random()<.5)?1:0;if(r.pirate){r.st='idle';r.t=.2;toast('Бунтовщик решил стать пиратом и идёт к порту!')}}
+ if(r.pirate==null){r.pdest=Math.random()<.5?1:0;const _is=islAt(r.x,r.y);const _hp=_is&&g.bl.some(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is);r.pirate=(r.pdest&&_hp)?1:0;if(r.pirate){r.st='idle';r.t=.2;toast('Бунтовщик решил стать пиратом и идёт к порту!')}}
  const rc=g.people.filter(q=>q.reb&&!q.dead).length;
  puff(r.x,r.y-14,12,'#e02020');sfx('alarm');toast('ВОССТАНИЕ! Бунтовщик (#'+rc+') начал кидать людей в вулкан!');rp()}
 function kingTick(g,dt){
@@ -7281,6 +7281,10 @@ function update(dt){
   else if(p.st=='jump'){p.jt+=dt;p.an+=dt*22;const u=Math.min(1,p.jt/p.jT),jx=p.jtx??C,jy=p.jty??C;p.x=p.jx+(jx-p.jx)*u;p.y=p.jy+(jy-6-p.jy)*u;p.jz=Math.sin(u*Math.PI)*40;p.dir=jx<p.jx?-1:1;
    if(Math.random()<dt*45)PA.push({x:p.x,y:p.y-p.jz-4,vx:(Math.random()-.5)*20,vy:-10-Math.random()*20,l:.5,m:.5,c:['#ff7a1a','#ffd23a','#fff'][Math.random()*3|0],s:2,k:0});
    if(u>=1)sacBurn(p)}
+  if(p.reb&&!p.pirate&&!p.sail){
+   if(p.pdest==null)p.pdest=Math.random()<.5?1:0;
+   if(p.pdest){const _is=islAt(p.x,p.y);if(_is&&g.bl.some(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is)){p.pirate=1;p.st='idle';p.t=.2}}
+  }
   if(p.reb&&p.pirate&&!p.sail&&!p.hid&&p.st!='held'&&p.st!='jump'&&p.st!='pirgo'&&p.st!='pirwait'&&p.st!='board'){
    const _is=islAt(p.x,p.y);const _port=_is?g.bl.find(b=>b.t=='port'&&b.rise>=1&&islAt(b.x,b.y)===_is):null;
    if(_port){release(p);if(p.sl){p.sl.n=0;p.sl=null}p.vic=null;go(p,_port.x+(Math.random()-.5)*12,_port.y+7,'pirgo')}
