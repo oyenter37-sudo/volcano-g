@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тест Neon Data API</title>
+<style>
+body{margin:0;background:#17121f;color:#f4ecd8;font-family:monospace,sans-serif;padding:16px}
+h1{font-size:17px;color:#ffd24a}
+#verdict{font-size:20px;font-weight:bold;padding:14px;border:2px solid #14150e;margin:14px 0;background:#241a33}
+#log{white-space:pre-wrap;font-size:12px;line-height:1.6;background:#100c18;border:1px solid #685070;padding:12px}
+.ok{color:#7bf07b}.bad{color:#ff7a7a}.wait{color:#ffd24a}
+</style>
+</head>
+<body>
+<h1>Тест: доступен ли Neon Data API с этого устройства</h1>
+<p>Открой страницу с мобильного интернета (Wi-Fi выключен, VPN выключен) — результат ниже покажет, работает ли Data API именно с твоего IP.</p>
+<div id="verdict" class="wait">проверяю…</div>
+<div id="log"></div>
+<script>
+const DATA='https://ep-bitter-glade-bey6c2r6.apirest.c-9.us-east-2.aws.neon.tech/neondb/rest/v1';
+const AUTH='https://ep-bitter-glade-bey6c2r6.neonauth.c-9.us-east-2.aws.neon.tech/neondb/auth';
+const log=document.getElementById('log'),verdict=document.getElementById('verdict');
+function say(s){log.textContent+=s+'\n'}
+async function step(name,fn){
+  const t0=performance.now();
+  try{
+    const r=await fn();
+    say(name+': статус '+r.status+' ('+Math.round(performance.now()-t0)+'мс)');
+    return r;
+  }catch(e){
+    say(name+': ОШИБКА '+e+' ('+Math.round(performance.now()-t0)+'мс)');
+    return null;
+  }
+}
+function withTimeout(ms){
+  const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;
+}
+(async()=>{
+  say('User-Agent: '+navigator.userAgent);
+  say('Сеть: '+(navigator.connection?navigator.connection.effectiveType+' '+navigator.connection.downlink+'Mbps':'неизвестно'));
+  const r1=await step('1) Data API без токена (ждём быстрый 401)',()=>fetch(DATA+'/troll_sessions?select=code&limit=1',{signal:withTimeout(12000)}));
+  let tok=null;
+  const r2=await step('2) Анонимный токен Neon Auth', async()=>{
+    const r=await fetch(AUTH+'/token/anonymous',{signal:withTimeout(12000)});
+    if(r.ok){const j=await r.json();tok=j.token||null;say('   токен получен: '+(tok?'да, длина '+tok.length:'НЕ получен'))}
+    const t=await r.clone().text().catch(()=> '');
+    if(!r.ok)say('   тело: '+t.slice(0,200));
+    return r;
+  });
+  let ok=false;
+  if(tok){
+    const r3=await step('3) Запрос с токеном (ждём 200)',async()=>{
+      const r=await fetch(DATA+'/troll_sessions?select=code&limit=2',{headers:{Authorization:'Bearer '+tok},signal:withTimeout(12000)});
+      const t=await r.clone().text().catch(()=> '');
+      say('   тело: '+t.slice(0,300));
+      return r;
+    });
+    ok=!!(r3&&r3.ok);
+  }
+  if(ok){verdict.textContent='✅ DATA API РАБОТАЕТ С ТВОЕГО IP';verdict.className='ok'}
+  else{verdict.textContent='❌ DATA API НЕ ОТВЕЧАЕТ С ТВОЕГО IP (см. лог выше)';verdict.className='bad'}
+})();
+</script>
+</body>
+</html>
