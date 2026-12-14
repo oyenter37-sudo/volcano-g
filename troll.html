@@ -704,7 +704,7 @@ body.ctrlmode #hud,body.ctrlmode #panel,body.ctrlmode #sidep,body.ctrlmode #hint
  <div id="plerBtns2"><button class="pb s" id="plerMin">Свернуть</button><button class="pb" id="plerClose">Выключить</button></div>
 </div></div>
 <button id="plerMini" aria-label="Открыть плеер"></button>
-<div id="tvwin" class="scr" style="display:none"><div id="tvBox"> <div id="tvHead">ТЕЛЕВИЗОР · PS4 · 8-BIT VOLCANO v0.01</div> <canvas id="tvcv" width="320" height="240"></canvas> <div id="tvBtns"><button class="pb s" id="tvL">◀</button><button class="pb s" id="tvU">ПРЫЖОК</button><button class="pb s" id="tvR">▶</button><button class="pb" id="tvClose">Закрыть</button></div> <div id="tvHint">Стрелки или WASD — бегать и прыгать. Камни летят из вулкана, плойка злится и может раздолбаться — чинить будет ремонтник.</div></div></div>
+<div id="tvwin" class="scr" style="display:none"><div id="tvBox"> <div id="tvHead">ТЕЛЕВИЗОР · PS4 · 8-BIT VOLCANO v0.01</div> <canvas id="tvcv" width="320" height="240"></canvas> <div id="tvBtns"><button class="pb s" id="tvL">◀</button><button class="pb s" id="tvU">ПРЫЖОК</button><button class="pb s" id="tvR">▶</button><button class="pb" id="tvClose">Закрыть</button></div> <div id="tvHint">Стрелки или WASD — бегать и прыгать. Камни летят из вулкана. Когда играет житель, он может разозлиться и раздолбать плойку — чинить будет ремонтник. Пока играешь ты — злости нет.</div></div></div>
 <div id="lunp" class="scr" style="display:none"><div id="lunpBox"> <div id="lunpHead">ЛуНь+</div> <div id="lunpSub">Выбранное время будет удерживаться,<br>пока здание включено. Выключенное — отпустит.</div> <button class="pb s" id="lunp0">Обычный</button><button class="pb s" id="lunp1">Всегда день</button><button class="pb s" id="lunp2">Всегда ночь</button> <button class="pb" id="lunpClose">Закрыть</button></div></div>
 <div id="load" class="scr" style="display:none">Генерация острова…</div>
 <script>
@@ -4598,7 +4598,7 @@ function ps4Break(o,byPlayer){
   if(p&&p.hid){p.hid=0;let x=tv.x+(Math.random()<.5?-12:12),y=tv.y+4;if(!walk(x,y)){x=tv.x;y=tv.y+3}p.x=x;p.y=y;p.st='idle';p.t=.5+Math.random();p.pk=null;p.pa=null;p.pi=0;p.md=Math.max(0,(p.md??70)-10)}}
  sfx('zap',o.x,o.y);sfx('crumble',o.x,o.y);
  puff(o.x,o.y-8,16,'#8a8f96');puff(o.x,o.y-8,8,'#35b6ff');
- toast(byPlayer?'Плойка не выдержала и раздолбалась! Нужен ремонтник':'Плойку раздолбали от злости! Нужен ремонтник');
+ toast(byPlayer===true?'Плойка не выдержала и раздолбалась! Нужен ремонтник':(byPlayer&&byPlayer.name?byPlayer.name+' не выдержал и раздолбал PS4 от злости! Нужен ремонтник':'Плойку раздолбали от злости! Нужен ремонтник'));
  addNews('раздолбали PS4',o.x,o.y);
  if(selB&&selB.o===o)rp();
 }
@@ -4613,7 +4613,7 @@ function tvTickOne(g,o,dt){
   p.md=Math.min(100,(p.md??70)+dt*(2.1+(p.psLvl||0)*.35));
   if(Math.random()<dt*1.4)PA.push({x:o.x-10+(Math.random()-.5)*18,y:o.y-30,vx:(Math.random()-.5)*6,vy:-6-Math.random()*8,l:.8,m:.8,c:'#7ec8ff',s:1,k:0});
   const calm=(p.psLvl||0)>=3?.35:1;
-  if(o.tm>16&&Math.random()<dt*.005*(o.tm/25)*calm){ps4Break(ps,false);if(selB&&selB.o===o)rp();return}
+  if(o.tm>16&&Math.random()<dt*.005*(o.tm/25)*calm){ps4Break(ps,p);if(selB&&selB.o===o)rp();return}
   if(o.tm>=(o.dur||30)){
    p.psXp=(p.psXp||0)+(o.dur||24);
    if((p.psLvl||0)<5&&p.psXp>=50){p.psLvl=(p.psLvl||0)+1;p.psXp-=50;puff(o.x,o.y-16,10,'#ffd24a');toast((p.name||'Житель')+': скилл в 8-битном вулкане — уровень '+p.psLvl);addNews('прокачался в 8-бит вулкан',o.x,o.y)}
@@ -4662,7 +4662,7 @@ function closeTvGame(brk){
 }
 function tvGameStep(dt){
  if(!TVG.on)return;
- const c=TVG;c.t+=dt;c.rg+=dt*1.7;c.sc+=dt*12;
+ const c=TVG;c.t+=dt;c.sc+=dt*12;
  if(c.L)c.x-=150*dt;
  if(c.R)c.x+=150*dt;
  if(c.x<76)c.x=76;
@@ -4676,13 +4676,12 @@ function tvGameStep(dt){
  for(let i=c.rocks.length-1;i>=0;i--){const r=c.rocks[i];r.vy+=320*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;
   if(r.y>204||r.x>322){c.rocks.splice(i,1);continue}
   if(c.inv<=0&&r.x+6>c.x&&r.x<c.x+10&&r.y+6>c.y&&r.y<c.y+16){
-   c.rocks.splice(i,1);c.lv--;c.rg+=28;c.inv=1.2;c.msg='АЙ! КАМЕНЬ ИЗ ВУЛКАНА!';c.msgT=1.2;sfx('pop');
-   if(c.lv<0){c.lv=3;c.sc=0;c.rg+=15;c.msg='ТЫ СГОРЕЛ В ЛАВЕ! (это баг)';c.msgT=1.6}
+   c.rocks.splice(i,1);c.lv--;c.inv=1.2;c.msg='АЙ! КАМЕНЬ ИЗ ВУЛКАНА!';c.msgT=1.2;sfx('pop');
+   if(c.lv<0){c.lv=3;c.sc=0;c.msg='ТЫ СГОРЕЛ В ЛАВЕ! (это баг)';c.msgT=1.6}
   }
  }
  if(c.inv>0)c.inv-=dt;
  if(c.msgT>0)c.msgT-=dt;
- if(c.rg>=100){const ps=c.ps;closeTvGame(false);ps4Break(ps,true);return}
  tvDrawGame();
 }
 function tvDrawGame(){
@@ -4717,9 +4716,6 @@ function tvDrawGame(){
  c.fillText('VOLCANO v0.01 НЕДОДЕЛАНО',4,13);
  c.textAlign='right';c.fillText('СЧЁТ '+Math.floor(G2.sc)+'  РЕКОРД '+Math.max(G2.ps?(G2.ps.psBest|0):0,Math.floor(G2.sc)),316,13);
  c.textAlign='left';c.fillText('ЖИЗНИ: '+Math.max(0,G2.lv),4,32);
- c.fillStyle='#5a1a1a';c.fillRect(74,24,120,8);
- c.fillStyle=G2.rg>70?'#ff3b2a':G2.rg>40?'#ffa02a':'#ffd23a';c.fillRect(75,25,Math.min(118,G2.rg*1.18),6);
- c.fillStyle='#fff';c.fillText('ЗЛОСТЬ ПЛОЙКИ',74,40);
  if(G2.msgT>0){c.fillStyle='#ffd24a';c.font='bold 11px monospace';c.textAlign='center';c.fillText(G2.msg,160+((Math.random()*4-2)|0),96);c.textAlign='left';c.font='8px monospace'}
  if(t<2.6&&((t*2|0)%2==0)){c.fillStyle='#14141c';c.font='bold 16px monospace';c.textAlign='center';c.fillText('8-BIT VOLCANO',160,120);c.font='8px monospace';c.fillText('(самая первая версия. сырая. как спагетти)',160,134);c.textAlign='left'}
 }
