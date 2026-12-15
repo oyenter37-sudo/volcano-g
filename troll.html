@@ -2727,7 +2727,7 @@ function buildSites(g){const a=[];for(const b of g.houses||[])if(b.rise<1&&b.nee
 function buildCrewDesired(g,b){const is=islAt(b.x,b.y);let n=0;for(const p of g.people)if(p&&!p.dead&&(!is||islAt(p.x,p.y)===is))n++;return n>=100?5:n>=50?4:n>25?3:n>10?2:1}
 function buildKeyOf(g,b){if(g.oils.includes(b))return 'oil';if(g.houses.includes(b))return b.big>=2?'house3':b.big?'house2':'house';return b.t}
 function buildSpot(g,b,idx){const key=buildKeyOf(g,b),bb=BB[key]||[-12,-24,24,28],hw=Math.max(10,(bb[2]||24)/2),is=islAt(b.x,b.y);const offs=[[0,10],[-(hw+5),6],[hw+5,6],[-(hw+5),12],[hw+5,12],[0,16]];const order=[idx,...offs.keys()].filter((v,i,a)=>a.indexOf(v)===i);for(const oi of order){const o=offs[oi%offs.length],x=b.x+o[0],y=b.y+o[1];if(walk(x,y)&&(!is||islAt(x,y)===is))return[x,y]}return cleanerSpot(b)}
-function buildCandidate(g,p,b,is){const position=(p&&g.boss?.team[p.uid])||p;if(!p||p.dead||p.hid||p.ctrl||p.sail||p.sel||p.reb||p.tyr||p.buildB)return false;if(p.prof&&p.prof!='carp')return false;if(p.en!=null&&p.en<12)return false;if(p.st!='idle'&&p.st!='wander'&&p.st!='go'&&p.st!='cmd'&&p.st!='chop')return false;if(is&&islAt(position.x,position.y)!==is)return false;return true}
+function buildCandidate(g,p,b,is){const position=(p&&g.boss?.team[p.uid])||p;if(!p||p.dead||p.hid||p.ctrl||p.sail||p.sel||p.reb||p.tyr||p.buildB||p.learn||p.unlearn||p.st=='learn'||p.st=='unlearn')return false;if(p.prof&&p.prof!='carp')return false;if(p.en!=null&&p.en<12)return false;if(p.st!='idle'&&p.st!='wander'&&p.st!='go'&&p.st!='cmd'&&p.st!='chop')return false;if(is&&islAt(position.x,position.y)!==is)return false;return true}
 function buildDistance(g,p,site){
  const position=g.boss?.team[p.uid]||p;
  return Math.hypot(position.x-site.x,position.y-site.y)
@@ -7342,7 +7342,7 @@ function startLearn(p,b,prof,i){
  wakePerson(G,p);release(p);
  if(p.sl){p.sl.n=0;p.sl=null}
  if(p.house&&G.houses.includes(p.house)&&houseSlotOf(p.house,p))houseLeave(p.house,p);
- p.house=null;p.sel=0;p.sail=null;p.profTgt=null;p.profWork=0;p.seeds=0;p.gT=0;p.chemT=0;p.chemCd=0;p.chemTgt=null;
+ p.house=null;p.sel=0;p.sail=null;p.buildB=null;p.profTgt=null;p.profWork=0;p.seeds=0;p.gT=0;p.chemT=0;p.chemCd=0;p.chemTgt=null;
  const sp=acadSpot(b,i||0);
  p.learn={b,prof,t:0,dur:learnDurFor(p,prof),tx:sp[0],ty:sp[1]};
  p.st='learn';p.tx=sp[0];p.ty=sp[1];p.pa=null;p.pk=null;p.pi=0;p.pt=0;p.stuck=0;p.rp=0;p.t=0;
@@ -7693,7 +7693,8 @@ function update(dt){
  dragonFireTick(G,dt);
  if(G.dragonExit&&(G.dragonExit.t+=dt)>=1.25)G.dragonExit=null;
  if(G.slot>=0&&G.boss){
-  // Assign and advance construction before dispatching the remaining residents.
+  // Учёба важнее стройки и дракона: сначала учащиеся, потом стройка и бой.
+  for(const p of G.people){if(!p.dead&&(p.st=='learn'||p.st=='unlearn'))profPersonTick(G,p,dt)}
   buildSitesTick(G,dt);
   for(const p of G.people){
    if(!p.dead&&!p.hid&&(p.st=='buildgo'||p.st=='buildwork'))buildWorkTick(G,p,dt)
@@ -13360,9 +13361,9 @@ function fightStep(dt,map){
  clampCam()
  }
  const living=G.people.filter(p=>!p.dead);
- const a=living.filter(p=>!p.hid&&!p.sail&&!p.ctrl&&!p.buildB&&p.st!='buildgo'&&p.st!='buildwork');
+ const a=living.filter(p=>!p.hid&&!p.sail&&!p.ctrl&&!p.buildB&&p.st!='buildgo'&&p.st!='buildwork'&&p.st!='learn'&&p.st!='unlearn');
  const team=d.team;
- for(const p of living)if(p.hid||p.sail||p.ctrl||p.buildB||p.st=='buildgo'||p.st=='buildwork')delete team[p.uid];
+ for(const p of living)if(p.hid||p.sail||p.ctrl||p.buildB||p.st=='buildgo'||p.st=='buildwork'||p.st=='learn'||p.st=='unlearn')delete team[p.uid];
  for(let [i,p] of a.entries()){
  let f=team[p.uid]??={x:p.x,y:p.y,cd:Math.random(),stun:0};
  march(d,p,f,i,dt,map)
