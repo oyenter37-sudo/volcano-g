@@ -698,6 +698,9 @@ body.ctrlmode #hud,body.ctrlmode #panel,body.ctrlmode #sidep,body.ctrlmode #hint
 #adwhite{position:fixed;inset:0;z-index:170;background:#fffef2;opacity:0;pointer-events:none;transition:opacity .35s steps(6,end)}
 </style>
 <style>
+#pause,#mainSettings{z-index:70;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;justify-content:safe center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#pause>*,#mainSettings>*{flex-shrink:0;max-width:100%}
+#pause h2,#mainSettings h2{margin:0 0 2px}
 #pause #dragonTrophies{display:flex;align-items:center;justify-content:center;gap:8px}
 #dragonTrophies img{width:16px;height:auto}
 #drPanel,#raidHP{background:#2b1f2e;color:#fff7e6;box-shadow:0 0 0 4px #1a0d08,inset 0 0 0 2px #7a5a34;font:inherit;text-align:center;border:0}
@@ -813,7 +816,7 @@ body.lore-active> :not(#cv):not(#loreScene):not(script){visibility:hidden!import
 <div id="acad" class="scr" style="display:none"><div id="acadBox"><h2>Акамедия</h2><button type="button" id="acadInfoBtn" aria-label="Информация о профессиях">i</button><div id="acadSub">Выбери профессию и количество людей</div><div id="acadHelp" style="display:none"></div><div id="acadProfs"></div><div id="acadCountRow"><span>Сколько человек</span><button type="button" class="pb s acadb" id="acadMinus">−</button><b id="acadNeed">3</b><button type="button" class="pb s acadb" id="acadPlus">+</button></div><div id="acadList"></div><div id="acadInfo"></div><div id="acadBtns"><button class="pb" id="acadOk">Учить</button><button class="pb s" id="acadNo">Отмена</button></div></div></div>
 <div id="pset" class="scr" style="display:none"><h2>Житель<br>Вулкании</h2><div id="psetb"></div><button class="pb" id="psk">К жителю</button><button class="pb s" id="psc">Закрыть</button></div>
 <div id="set" class="scr" style="display:none"><h2>Поселение<br>Вулкания</h2><div id="setb"></div><button class="pb" id="sk">К королю</button><button class="pb s" id="sc">Закрыть</button></div>
-<div id="pause" class="scr" style="display:none"><h2>Пауза</h2><div id="pstats"></div><div id="mbl"><span id="mbx"></span>Вкл моушн блюр</div><button class="pb" id="pr">Продолжить</button><button type="button" class="pb s" id="dragonTrophies" onclick="dragonGallery()">Трофеи драконов</button><button class="pb s" id="prs" style="display:none">Ресет ресурсов</button><button class="pb s" id="bps">Звук: вкл</button><button class="pb s" id="bpsnow">Снег: вкл</button><button class="pb s" id="bpc2">ПК-режим: авто</button><div id="uirow"><span>Размер UI:</span><button type="button" class="pb s uibtn" data-v="20">20%</button><button type="button" class="pb s uibtn" data-v="50">50%</button><button type="button" class="pb s uibtn" data-v="75">75%</button><button type="button" class="pb s uibtn" data-v="100">100%</button><button type="button" class="pb s uibtn" data-v="150">150%</button></div><button class="pb s" id="ph">Управление</button><button class="pb s" id="pm">В меню</button></div>
+<div id="pause" class="scr" style="display:none"><h2>Пауза</h2><div id="pstats"></div><button class="pb" id="pr">Продолжить</button><button type="button" class="pb s" id="dragonTrophies" onclick="dragonGallery()">Трофеи драконов</button><button class="pb s" id="prs" style="display:none">Ресет ресурсов</button><button class="pb s" id="pauseSettingsOpen">Настройки</button><button class="pb s" id="ph">Управление</button><button class="pb s" id="pm">В меню</button></div>
 <div id="win" class="scr" style="display:none"><h2>ПОБЕДА!</h2><small>Ты прошёл все цели острова</small><button class="pb" id="wc">Играть дальше</button><button class="pb s" id="wm">В меню</button></div>
 <div id="qov" class="qov"><div id="qovCard"><div id="qovHead"><b>ЦЕЛИ ОСТРОВА</b><span id="qovCount">0/11</span></div><div id="qovList"></div><button class="pb s" id="qovX">Закрыть</button></div></div>
 <div id="qcel"><div id="qcelCard"><div id="qcelTop">ЦЕЛЬ ВЫПОЛНЕНА</div><img id="qcelIcon" alt=""><div id="qcelName"></div><div id="qcelSub"></div><img id="qcelChk" alt=""></div></div>
@@ -2073,7 +2076,7 @@ function pFill(p){
   profCard+chemCard+'<div class="psec">КАЧЕСТВА</div>'+cards+psy+'<button id="psLab" style="margin-top:8px;background:#241a2a;color:#cbb8d8;border:0;box-shadow:inset 0 0 0 2px #5a4660;font-family:monospace;font-size:8px;padding:6px 8px;cursor:pointer"><img src="'+ILAB+'" width="14" height="14" style="vertical-align:middle;image-rendering:pixelated"> Качества</button>';const _pl=$('psLab');if(_pl)_pl.onclick=()=>labToast(p);const _pf=$('psFam');if(_pf)_pf.onclick=()=>famOpen(p);
 }
 function closeSet(){paused=false;show('set',0)}
-function paintMB(){const l=$('mbl');if(l)l.classList.toggle('on',!!MBON);const b=$('mainBlur');if(b)b.textContent='Моушн блюр: '+(MBON?'вкл':'выкл')}
+function paintMB(){const b=$('mainBlur');if(b)b.textContent='Моушн блюр: '+(MBON?'вкл':'выкл')}
 paintMB();
 const ISTAB=icon(g=>{
  g.fillStyle='#3a3f47';g.fillRect(9,6,6,2);
@@ -9557,7 +9560,7 @@ cv.oncontextmenu=e=>e.preventDefault();
 let pcStore=store.get('ve_pc')||'a';
 function pcHeuristic(){return matchMedia('(pointer:fine) and (hover:hover)').matches||navigator.maxTouchPoints===0||/Windows NT|Macintosh|X11; Linux|CrOS/.test(navigator.userAgent)}
 let ISPC=pcStore=='1'?true:pcStore=='0'?false:pcHeuristic();
-function pcApply(){ISPC=pcStore=='1'?true:pcStore=='0'?false:pcHeuristic();document.body.classList.toggle('pc',ISPC);document.body.classList.toggle('mp',!ISPC);for(const id of['bpc','bpc2']){const b=$(id);if(b)b.textContent='ПК-режим: '+(pcStore=='1'?'вкл':pcStore=='0'?'выкл':(ISPC?'авто (вкл)':'авто (выкл)'))}const ph=$('panhandle');if(ph)ph.textContent=ISPC?'›':(document.body.classList.contains('mmini')?'^':'v');syncPanelH()}
+function pcApply(){ISPC=pcStore=='1'?true:pcStore=='0'?false:pcHeuristic();document.body.classList.toggle('pc',ISPC);document.body.classList.toggle('mp',!ISPC);for(const id of['bpc']){const b=$(id);if(b)b.textContent='ПК-режим: '+(pcStore=='1'?'вкл':pcStore=='0'?'выкл':(ISPC?'авто (вкл)':'авто (выкл)'))}const ph=$('panhandle');if(ph)ph.textContent=ISPC?'›':(document.body.classList.contains('mmini')?'^':'v');syncPanelH()}
 pcApply();
 function pcPanelToggle(){const ph=$('panhandle');if(ISPC){const h=document.body.classList.toggle('panhide');if(ph)ph.textContent=h?'‹':'›';return}const h=document.body.classList.toggle('mmini');if(ph)ph.textContent=h?'^':'v';syncPanelH()}
 {const ph=document.createElement('button');ph.id='panhandle';ph.type='button';ph.textContent=ISPC?'›':'v';ph.title=ISPC?'Панель зданий (Tab)':'Свернуть панель';ph.onclick=()=>pcPanelToggle();($('panel')||document.body).appendChild(ph);const sb=document.createElement('div');sb.id='stabbar';sb.innerHTML='<div id="stabfill"></div><img id="stabico" src="'+ISTAB+'" alt="Стабильность"><div id="stablab">100%</div>';($('ui')||document.body).appendChild(sb);
@@ -9615,6 +9618,7 @@ function pcKeyTick(dt){
 addEventListener('keydown',e=>{
  if(!ISPC)return;const tg=e.target;if(tg&&(tg.tagName=='INPUT'||tg.tagName=='TEXTAREA'||tg.tagName=='SELECT'||tg.isContentEditable))return;
  const c=e.code;
+ if(pcVis('mainSettings')){if(c==='Escape'){e.preventDefault();if(!e.repeat)closeSettings()}else if(c==='Space'){if(e.target?.tagName!=='BUTTON')e.preventDefault()}return}
  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(c)){PCKEYS.add(c);if(c.indexOf('Arrow')==0)e.preventDefault();return}
  if(e.repeat||$('drPanel').open)return;
  if(c=='Tab'){e.preventDefault();pcPanelToggle();return}
@@ -11132,7 +11136,7 @@ function rp(){if(!G)return;hideCardTip();const ce=$('cards');const keep=ce._tab=
   card(ICO.snowman,'Снеговик','<img src="'+IW+'">'+COST.snowman.w,bdk('snowman'),0,'wide');card(ICO.fwbox,'Салютница','<img src="'+IW+'">'+COST.fwbox.w,bdk('fwbox'),0,'wide');
   vsep();
   card(ICO.it,'Оно','<img src="'+IW+'">'+COST.it.w+' <img src="'+ID+'">'+COST.it.o,bdk('it'),0,'wide');
-  card(ICO.lorebook,'Книга с Лором игры','<img src="'+IW+'">'+COST.lorebook.w,bdk('lorebook'),0,'wide loreCard');
+  card(ICO.lorebook,'Книга с Лором игры','<img src="'+IW+'">'+COST.lorebook.w,bdk('lorebook'),0,'wide');
   vsep();
   card(ICO.fastclean,'Служба FastClean','<img src="'+IW+'">'+COST.fastclean.w+' <img src="'+ID+'">'+COST.fastclean.o,bdk('fastclean'),0,'wide');card(ICO.antifc,'Anti Fast Clean','<img src="'+IW+'">'+COST.antifc.w+' <img src="'+ID+'">'+COST.antifc.o,bdk('antifc'),0,'wide');vsep();card(ICO.tire,'Шины','<img src="'+ID+'">1',bdk('tire'),0,'wide');card(ICO.yolka,'Ёлка','<img src="'+IW+'">'+COST.yolka.w+' <img src="'+ID+'">'+COST.yolka.o,bdk('yolka'),0,'wide');card(ICO.gift,'Подарок','<img src="'+IW+'">'+COST.gift.w,bdk('gift'),0,'wide');card(ICO.translik,'Транслик','<img src="'+IW+'">'+COST.translik.w,bdk('translik'),0,'wide');card(ICO.clover,'Клевер','<img src="'+IW+'">'+COST.clover.w,bdk('clover'),0,'wide');vsep();card(ICO.veriti,'Верити','<img src="'+IW+'">'+COST.veriti.w,bdk('veriti'),0,'wide');card(ICO.oldphone,'Техника','старый раздолбанный телефон',()=>{sub=2;rp()},0,'wide')}}
  if(ce.classList.contains('industryGrid'))compactIndustryGroups(ce);
@@ -12466,7 +12470,7 @@ let pendingDelete=null;
 function askDeleteSlot(s){pendingDelete=s;$('slotdelName').textContent=s.title||s.name||'Слот';show('slotdel',1)}
 function closeDelete(){pendingDelete=null;show('slotdel',0)}
 function confirmDelete(){if(!pendingDelete)return;const s=pendingDelete;store.del('ve_s'+s.id);slotIndexSave(slotIndex().filter(x=>x.id!==s.id));pendingDelete=null;show('slotdel',0);slotsScr()}
-function startGame(slot,load,mode){closeSlotMenus();show('menu',0);show('slots',0);show('slotform',0);show('slotdel',0);show('slotrename',0);show('help',0);show('load',1);
+function startGame(slot,load,mode){closeSlotMenus();show('mainSettings',0);show('menu',0);show('slots',0);show('slotform',0);show('slotdel',0);show('slotrename',0);show('help',0);show('load',1);
  const s=load?info(slot):null;
   if(s){newG(s.seed,slot,s.diff);G.loading=1;
    const need=new Set(),leg=!s.islv,ox0=mainIsl.x0,oy0=mainIsl.y0,markI=(x,y)=>{if(leg){x+=ox0;y+=oy0}for(const is of ISL)if(x>=is.x0&&x<is.x0+is.size&&y>=is.y0&&y<is.y0+is.size){need.add(is.id);break}};
@@ -12495,7 +12499,7 @@ s.trees.forEach(t=>{addTree(t.x,t.y,t.g);G.trees[G.trees.length-1].hp=t.hp});s.h
   else{const meta=slotById(slot);const seed=meta&&meta.seed!=null?Number(meta.seed):(Math.random()*1e6|0);newG(seed,slot,meta&&meta.diff);seedTrees(42);const sb=(mode==='sandbox'||mode===true||(meta&&meta.mode==='sandbox'));G.sandbox=sb?1:0;if(sb){G.wood=99999;G.food=99999;G.oil=99999;G.lava=10;let k=0,tr=0;while(k<10&&tr++<600){const a=Math.random()*6.28,r=115+Math.random()*65,x=C+Math.cos(a)*r,y=C+Math.sin(a)*r;if(walk(x,y)){const p=addP(x,y);p.ax=3;k++}}setTimeout(()=>toast('ПЕСОЧНИЦА: 99999 ресурсов и 10 жителей'),120)}save();G._intro=1}
   cam.x=C;cam.y=C+30;cam.z=Math.max(1.8,Math.min(4,VW/260));mode='sel';tab=0;paused=false;ghost=null;PA.length=0;
   [...$('tabs').children].forEach((x,j)=>x.classList.toggle('on',!j));hint('');rp();show('load',0);show('ui',1);syncPanelH();qInit();scr='game';if(G._intro){G._intro=0;introStart()}}
-function toMenuNow(){$('raidHP').hidden=true;closeSailPick();closeLairCfg();closeTV();closeLunp();closeTvGame(false);save();touchSlot();updateSlotThumb();G.boss=null;G.slot=-1;paused=false;scr='menu';show('pause',0);show('ui',0);show('help',0);show('slots',0);show('slotform',0);show('slotdel',0);show('menu',1)}
+function toMenuNow(){$('raidHP').hidden=true;closeSailPick();closeLairCfg();closeTV();closeLunp();closeTvGame(false);save();touchSlot();updateSlotThumb();G.boss=null;G.slot=-1;paused=false;scr='menu';show('mainSettings',0);show('pause',0);show('ui',0);show('help',0);show('slots',0);show('slotform',0);show('slotdel',0);show('menu',1)}
 function helpAppendix(){const hb=document.getElementById('helpb');if(!hb||hb.dataset.gen)return;hb.dataset.gen='1';const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');const price=k=>{const c=COST[k];if(!c)return'';const ps=[];if(c.w)ps.push(c.w+' досок');if(c.o)ps.push(c.o+' нефти');return ps.length?' · '+ps.join(' + '):''};let h='<p><b>Все постройки и цены</b>Собрано из описаний зданий:</p>';for(const k of Object.keys(COST)){const bi=BUILD_INFO[k];if(!BB[k]&&!bi)continue;h+='<p><b>'+esc((bi&&bi.n)||k)+'</b>'+esc((bi&&bi.d)||'')+price(k)+'</p>'}h+='<p><b>Бедствия и холодный душ</b>Во вкладке «Бедствия» выбираются метеорит, саранча, гроза, торнадо и лава — бедствия можно запускать несколько сразу, но земля должна быть рядом. «Хол. душ» во вкладке поселения на 10 секунд держит стабильность 100%.</p>';h+='<p><b>Праздник и парк</b>Таверна устраивает праздник на 45 секунд: еда списывается по числу гостей рядом, люди собираются и общаются чаще. Аттракционы парка запускаются, когда нет бедствия; фонтан и мороженое дают настроение рядом.</p>';h+='<p><b>Странности</b>Anti Fast Clean создаёт случайных жителей и постройки магией; такие постройки от AFC можно только удалить, продать нельзя. Рейд-станция отправляет пятерых за добычей. Конура одноразово увеличивает население острова. Сфера паузы выключает все добытчики.</p>';h+='<p><b>Профессии</b>Опыт растёт от выполненной работы: ремонт, посадка, уколы, рыбалка, плавания капитана и стройка плотника. Ленивые учатся дольше, подходящие черты помогают. Химик сам выбирает самого грустного и уставшего, бунтовщиков без заказа не трогает.</p>';h+='<p><b>Колизей и ставки</b>Пока двое идут на арену, можно поставить 50 досок на левого или правого. Выигрыш ×2, а Дом Мафии на том же острове забирает 10%.</p>';hb.dataset.base=hb.innerHTML.length;hb.innerHTML+=h}
 helpAppendix();
 trollApi('descget').then(j=>{
@@ -12507,7 +12511,11 @@ let helpFrom='menu';const openHelp=from=>{helpFrom=from;show(from,0);show('help'
 $('bp').onclick=()=>slotsScr();$('bh').onclick=()=>openHelp('menu');$('bnews').onclick=()=>{show('menu',0);show('news',1)};$('btest').onclick=()=>showBigToast('<img src="'+ICM+'" class="ntic"> <span style="color:#ffd24a">ВНИМАНИЕ!</span>\n<img src="'+IP+'" class="ntic"> <span style="color:#7ee06a">Борька</span> поднял <span style="color:#ff5a4a"><img src="'+TRAITS.aking.u+'" class="ntic">ВОССТАНИЕ</span>\n<img src="'+ICR+'" class="ntic"> Король в шоке, <img src="'+IHT+'" class="ntic"> <span style="color:#ff6fb0">жители с ним!</span>');$('nbx').onclick=()=>{show('news',0);show('menu',1)};$('ph').onclick=()=>openHelp('pause');$('hb').onclick=()=>{show('help',0);show(helpFrom,1)};$('sb').onclick=()=>{show('slots',0);show('menu',1)};
 $('snew').onclick=()=>openSlotForm('normal');$('sfMore').onclick=toggleSlotExtra;$('sfNormal').onclick=()=>setSlotMode('normal');$('sfSandbox').onclick=()=>setSlotMode('sandbox');$('sfDiffEasy').onclick=()=>setSlotDiff('easy');$('sfDiffNormal').onclick=()=>setSlotDiff('normal');$('sfDiffHard').onclick=()=>setSlotDiff('hard');$('sfCreate').onclick=createSlot;$('sfBack').onclick=()=>slotsScr();$('slotdelNo').onclick=closeDelete;$('slotdelYes').onclick=confirmDelete;$('srOk').onclick=confirmRenameSlot;$('srNo').onclick=closeRenameSlot;$('slotrename').onclick=e=>{if(e.target===$('slotrename'))closeRenameSlot()};$('srTitle').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();confirmRenameSlot()}};
 $('sailqRange').oninput=updateSailPick;$('sailqRandom').onchange=updateSailPick;$('sailqOk').onclick=sailPickGo;$('sailqNo').onclick=closeSailPick;$('dumbqRange').oninput=updateDumbPick;$('dumbqRandom').onchange=updateDumbPick;$('dumbqOk').onclick=dumbPickGo;$('dumbqNo').onclick=closeDumbPick;$('acadMinus').onclick=()=>acadStep(-1);$('acadPlus').onclick=()=>acadStep(1);$('acadInfoBtn').onclick=acadToggleHelp;$('acadOk').onclick=acadTeach;$('acadNo').onclick=closeAcademy;
-$('lairqRange').oninput=updateLairCfg;$('lairqOk').onclick=lairCfgOk;$('lairqNo').onclick=lairCfgNo;$('sc').onclick=closeSet;$('psc').onclick=closePerson;$('psk').onclick=()=>{if(psetP&&!psetP.dead){cam.x=psetP.x;cam.y=psetP.y}closePerson()};$('sk').onclick=()=>{if(G.king){cam.x=G.king.x;cam.y=G.king.y}closeSet()};$('bz').onclick=()=>{if(G&&G.arena)return;paused=true;paintMB();const ps=$('pstats');if(ps&&G)ps.innerHTML='Родилось: <b>'+(G.stBirth|0)+'</b><br>Умерло: <b>'+(G.stDeath|0)+'</b><br>Построено: <b>'+(G.stBuilt|0)+'</b><br>Срублено дерева: <b>'+(G.qc|0)+'</b><br>Живых сейчас: <b>'+G.people.filter(p=>!p.dead).length+'</b>';$('prs').style.display=G&&G.sandbox?'block':'none';show('pause',1)};$('prs').onclick=()=>{if(!G||!G.sandbox)return;G.wood=G.food=G.oil=99999;cv0=cf0=co0=-1;$('vw').textContent=G.wood;$('vf').textContent=G.food;$('vo').textContent=fmtO(G.oil);rp();save();toast('Ресурсы восстановлены: 99999');sfx('click')};$('pr').onclick=()=>{if(G&&G.arena){show('pause',0);return}paused=false;show('pause',0)};$('mbl').onclick=()=>{MBON=!MBON;store.set('mblur',MBON?'1':'0');paintMB();if(FX&&!MBON)FX.mbK=0;sfx('click')};$('mainBlur').onclick=$('mbl').onclick;$('mainSettingsOpen').onclick=()=>{sfx('click');paintMB();show('menu',0);show('mainSettings',1)};$('mainSettingsBack').onclick=()=>{sfx('click');show('mainSettings',0);show('menu',1)};$('bw').onclick=()=>openTV();$('tvx').onclick=closeTV;
+$('lairqRange').oninput=updateLairCfg;$('lairqOk').onclick=lairCfgOk;$('lairqNo').onclick=lairCfgNo;$('sc').onclick=closeSet;$('psc').onclick=closePerson;$('psk').onclick=()=>{if(psetP&&!psetP.dead){cam.x=psetP.x;cam.y=psetP.y}closePerson()};$('sk').onclick=()=>{if(G.king){cam.x=G.king.x;cam.y=G.king.y}closeSet()};$('bz').onclick=()=>{if(G&&G.arena)return;paused=true;paintMB();const ps=$('pstats');if(ps&&G)ps.innerHTML='Родилось: <b>'+(G.stBirth|0)+'</b><br>Умерло: <b>'+(G.stDeath|0)+'</b><br>Построено: <b>'+(G.stBuilt|0)+'</b><br>Срублено дерева: <b>'+(G.qc|0)+'</b><br>Живых сейчас: <b>'+G.people.filter(p=>!p.dead).length+'</b>';$('prs').style.display=G&&G.sandbox?'block':'none';show('pause',1)};$('prs').onclick=()=>{if(!G||!G.sandbox)return;G.wood=G.food=G.oil=99999;cv0=cf0=co0=-1;$('vw').textContent=G.wood;$('vf').textContent=G.food;$('vo').textContent=fmtO(G.oil);rp();save();toast('Ресурсы восстановлены: 99999');sfx('click')};$('pr').onclick=()=>{if(G&&G.arena){show('pause',0);return}paused=false;show('mainSettings',0);show('pause',0)};$('mainBlur').onclick=()=>{MBON=!MBON;store.set('mblur',MBON?'1':'0');paintMB();if(FX&&!MBON)FX.mbK=0;sfx('click')};
+let settingsFrom='menu';
+function openSettings(from){settingsFrom=from;sfx('click');paintMB();if(from==='pause')paused=true;show(from,0);show('mainSettings',1);$('mainSettings').scrollTop=0}
+function closeSettings(){sfx('click');show('mainSettings',0);show(settingsFrom,1)}
+$('mainSettingsOpen').onclick=()=>openSettings('menu');$('pauseSettingsOpen').onclick=()=>openSettings('pause');$('mainSettingsBack').onclick=closeSettings;$('bw').onclick=()=>openTV();$('tvx').onclick=closeTV;
 $('csx').onclick=closeCasino;$('csspin').onclick=()=>casSpin();
 $('casino').oncontextmenu=e=>e.preventDefault();
 addEventListener('keydown',e=>{if(CAS.on&&(e.key==='Escape'||e.key==='Esc')){e.preventDefault();closeCasino()}});
@@ -12732,7 +12740,7 @@ function sfx(n,x,y,a){const c=AU.c;if(!c||!AU.on||c.state!='running'||!SFX[n])re
  SFX[n](now+.001,D,a)}
 function toastSnd(m){for(const[r,n]of[[/Не хватает|нельзя|Нужно|занята|Сначала|переполнен|максимальный|ещё строится|Все дома/,'err'],[/Погибло|умер/,'sad'],[/заглючит|нестабилен/,'alarm'],[/заглючил/,'glitch'],[/сломался/,'zap'],[/Топор улучшен/,'clang'],[/Куплено/,'oil']])if(r.test(m)){sfx(n);return}}
 function setSnd(v){AU.on=v;store.set('ve_snd',v?'1':'0');if(AU.c)AU.m.gain.setTargetAtTime(v?.8:0,AU.c.currentTime,.05);
- const b=$('bps');if(b)b.textContent='Звук: '+(v?'вкл':'выкл');$('bm').textContent='Звук: '+(v?'вкл':'выкл')}
+ $('bm').textContent='Звук: '+(v?'вкл':'выкл')}
 function audioTick(){if(!AU.c||AU.c.state!='running'||!G)return;const c=AU.c,now=c.currentTime,g=scr=='game';
  pickTrack();
  if(AU.sb)AU.sb.gain.setTargetAtTime(PL.hold?0:.9,now,.05);
@@ -12745,23 +12753,20 @@ addEventListener('visibilitychange',()=>{if(AU.c)document.hidden?AU.c.suspend():
 
 let SNOWON=store.get('ve_snow')!=='0';
 function setSnow(v){SNOWON=!!v;store.set('ve_snow',SNOWON?'1':'0');
- const b1=$('bsnow'),b2=$('bpsnow');if(b1)b1.textContent='Снег: '+(SNOWON?'вкл':'выкл');if(b2)b2.textContent='Снег: '+(SNOWON?'вкл':'выкл');
+ const b1=$('bsnow');if(b1)b1.textContent='Снег: '+(SNOWON?'вкл':'выкл');
  for(const is of ISL){if(!is||!is.Wd)continue;
   if(SNOWON)snowWhitenIsland(is);
   else if(is.snowDone){const w=genWorld(is.seed,is.size,is.id===0);is.Wd=w;is.frames=w.frames;is.nframes=w.nframes;is.snowDone=0}}
  if(mainIsl)Wd=mainIsl.Wd;
 }
 let uiScale=[20,50,75,100,150].includes(+store.get('ve_ui'))?+store.get('ve_ui'):100;
-function setUiScale(v){uiScale=v;store.set('ve_ui',''+v);for(const id of['ui','ctrl']){const e=$(id);if(e)e.style.zoom=v/100}const bb=$('bui');if(bb)bb.textContent='UI: '+v+'%';document.querySelectorAll('.uibtn').forEach(b=>b.classList.toggle('on',+b.dataset.v==v));syncPanelH()}
+function setUiScale(v){uiScale=v;store.set('ve_ui',''+v);for(const id of['ui','ctrl']){const e=$(id);if(e)e.style.zoom=v/100}const bb=$('bui');if(bb)bb.textContent='UI: '+v+'%';syncPanelH()}
 $('bsnow').onclick=()=>{setSnow(!SNOWON);sfx('click')};
 $('bpc').onclick=()=>{pcStore=pcStore=='a'?'1':pcStore=='1'?'0':'a';store.set('ve_pc',pcStore);sfx('click');pcApply()};
-$('bpsnow').onclick=()=>{setSnow(!SNOWON);sfx('click')};
-$('bpc2').onclick=()=>{pcStore=pcStore=='a'?'1':pcStore=='1'?'0':'a';store.set('ve_pc',pcStore);sfx('click');pcApply()};
 $('bui').onclick=()=>{const a=[20,50,75,100,150];setUiScale(a[(a.indexOf(uiScale)+1)%a.length]);sfx('click')};
 setUiScale(uiScale);
-document.querySelectorAll('.uibtn').forEach(b=>b.onclick=()=>{setUiScale(+b.dataset.v);sfx('click')});
 setSnow(SNOWON);
-$('bps').onclick=$('bm').onclick=()=>setSnd(!AU.on);setSnd(AU.on);
+$('bm').onclick=()=>setSnd(!AU.on);setSnd(AU.on);
 /* ---------- плерик: проигрыватель тем ---------- */
 const PLT=[
  {k:'calm',n:'Остров',s:'спокойная маримба'},
