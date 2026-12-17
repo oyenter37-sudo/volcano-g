@@ -758,11 +758,27 @@ html:has(#lavaNetwork[open]),body:has(#lavaNetwork[open]){touch-action:pan-y}
 #lavaMars h2,#lavaMars p{color:#a5ffd1;text-align:center;line-height:1.65;text-shadow:0 0 7px #37ff94,0 0 22px #17dd77,2px 2px #164c33;margin:0 14px;letter-spacing:1px}
 #lavaMars h2{font-size:clamp(16px,4.5vw,36px)}#lavaMars p{font-size:clamp(12px,3vw,20px);margin-top:24px}
 #lavaMars .marsMark{font-size:9px;position:absolute;bottom:15px;left:15px;color:#b9ffcf;text-shadow:0 0 5px #46ff9c}
+/* Lore cut-scene. The world is kept under a separate, full-screen layer. */
+#loreScene[hidden],#loreScene [hidden]{display:none!important}
+#loreScene{position:fixed;inset:0;z-index:3000;overflow:hidden;touch-action:none;outline:0;isolation:isolate}
+body.lore-active> :not(#cv):not(#loreScene):not(script){visibility:hidden!important;pointer-events:none!important}
+#loreCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:auto}
+#loreLoading{position:absolute;left:50%;bottom:max(9vh,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(270px,76vw);text-align:center;color:#fff4d6;text-shadow:0 0 9px #dfaa61,1px 2px #28112b;font-size:clamp(8px,2.7vw,12px);line-height:1.8}
+#loreProgressTrack{height:9px;border:1px solid #c19366;background:#271c30;box-shadow:0 0 8px #c0995c66;margin:8px 0 4px;overflow:hidden}
+#loreProgress{display:block;width:0;height:100%;background:linear-gradient(90deg,#9963cc,#ffd78a,#fff4d0);box-shadow:0 0 10px #ffe2aa}
+#lorePercent{color:#ffe7b0;font-size:9px}
+#loreToast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,89vw);padding:clamp(18px,5vw,36px) clamp(12px,4vw,25px);text-align:center;line-height:1.8;color:#fff0eb;background:#100709;border:2px solid #742a39;box-shadow:0 0 0 4px #210c13,inset 0 0 0 3px #37141d,0 0 28px #5d132359;font-size:clamp(12px,3.6vw,22px);text-shadow:2px 2px #5c1724;overflow-wrap:break-word;opacity:0}
+#loreToast.lore-haunt{color:#ffd5d1;animation:loreShake .18s steps(2,end) infinite}
+@keyframes loreShake{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(calc(-50% + 3px),calc(-50% - 2px)) rotate(.3deg)}50%{transform:translate(calc(-50% - 4px),calc(-50% + 2px)) rotate(-.35deg)}75%{transform:translate(calc(-50% + 2px),calc(-50% + 1px))}}
+@media(prefers-reduced-motion:reduce){#loreToast.lore-haunt{animation:none}}
+#cards .loreCard{grid-template-rows:minmax(0,1fr) auto;gap:0;padding:3px}
+#cards .loreCard>img{height:27px}
+#cards .loreCard>b{display:block;text-align:center;font-size:7px;line-height:1.2;color:#ffe1b6;max-width:100%}
 </style>
 </head>
 <body><dialog id="drPanel"></dialog><dialog id="lavaNetwork"></dialog><dialog id="lavaMars"><button aria-label="Закрыть">×</button><h2>Volcano Civilization ||</h2><p>Скоро</p></dialog><div id="raidHP" hidden onclick="bossFocus()"></div>
 
-<canvas id="cv"></canvas><div id="vig"></div><div id="lfl" style="position:fixed;inset:0;background:#fffef2;opacity:0;pointer-events:none;z-index:999"></div>
+<canvas id="cv"></canvas><div id="loreScene" role="dialog" aria-modal="true" aria-label="Книга с Лором игры" tabindex="-1" hidden><canvas id="loreCanvas"></canvas><div id="loreLoading"><div id="loreStatus">Открытие книги…</div><div id="loreProgressTrack"><i id="loreProgress"></i></div><div id="lorePercent">0%</div></div><div id="loreToast" role="status" aria-live="polite" hidden></div></div><div id="vig"></div><div id="lfl" style="position:fixed;inset:0;background:#fffef2;opacity:0;pointer-events:none;z-index:999"></div>
 <div id="ad" aria-hidden="true"><div id="adbox"><button id="adclose" type="button" aria-label="Закрыть">×</button><div id="adbody"></div></div></div>
 <div id="adwhite"></div>
 <div id="tran"><canvas id="tranc"></canvas><h1 id="tranLogo"><img class="vBrand" alt="Volcano Civilization" draggable="false"></h1></div>
@@ -3237,10 +3253,11 @@ function drawYolkaBody(c,x,y){
  const orn=[[-11,-15,'#ff3355'],[5,-13,'#ffd23a'],[11,-17,'#5ec8ff'],[-6,-27,'#ffd23a'],[8,-29,'#ff3355'],[-9,-33,'#7be07b'],[3,-42,'#ff4d6d'],[-3,-47,'#5ec8ff'],[0,-20,'#ffffff']];
  for(const[ox,oy,oc]of orn){c.fillStyle=oc;c.fillRect(x+ox-1,y+oy,3,3);c.fillStyle='#fff';c.fillRect(x+ox-1,y+oy,1,1)}
 }
-function dBl(c,o,st){if(['lavalab','lavarig','lavabunker','volcanostatue','launchpad','rocket'].includes(o.t)){lavaSprite(c,o);return}const x=Math.round(o.x),y=Math.round(o.y),t=o.t,b=BB[t],R=o.rise<1;
+function dBl(c,o,st){if(o.t==='lorebook'&&o._loreHidden)return;if(['lavalab','lavarig','lavabunker','volcanostatue','launchpad','rocket'].includes(o.t)){lavaSprite(c,o);return}const x=Math.round(o.x),y=Math.round(o.y),t=o.t,b=BB[t],R=o.rise<1;
  if(R){const h=Math.ceil(-b[1]*o.rise);c.save();c.beginPath();c.rect(x-40,y-h,80,h+4);c.clip()}
  c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x+b[0]+1,y-1,b[2]-2,3);
- if(t=='port'){
+ if(t==='lorebook'){loreBookSprite(c,x,y)}
+ else if(t=='port'){
   const pd=o.pdir|0;
   c.fillStyle='#6b4220';c.fillRect(x-14,y-14,28,14);
   c.fillStyle='#c8924f';c.fillRect(x-14,y-14,28,2);
@@ -10991,6 +11008,7 @@ function renderSide(){
   if(selB.k=='lair'&&o.rise>=1)sbtn(IAX,()=>openLairCfg(o),'ok',!!o.junk,'Настроить радиус');
   if(selB.k=='vstatue'&&o.rise>=1)sbtn(ID,()=>vstatueLamp(o),'ok',(o.lampCd||0)>0||G.oil<1,(o.lampCd||0)>0?('лампада: '+Math.ceil(o.lampCd)+' с'):'Зажечь лампаду (1 нефть)');
   if(selB.k=='pyat'&&o.rise>=1)sbtn(ICO.pyat,()=>{o.off=!o.off;sfx('click',o.x,o.y);rp()},'ok',0,o.off?'Открыть магазин':'Закрыть магазин');
+  if(selB.k==='lorebook'&&o.rise>=1&&!o.junk)sbtn(ICO.lorebook,()=>loreStart(o),'ok',0,'Прочитать');
   if(selB.k=='fwbox'&&o.rise>=1)sbtn(ICO.fwbox,()=>launchFirework(o,true),'ok',0,'Салют!');
   if(selB.k=='casino'&&o.rise>=1)sbtn(ICO.casino,()=>openCasino(o),'ok',!!o.junk,'Пойти в казик');
   if(RIDE_CFG[selB.k]&&o.rise>=1&&!o.junk){const why=rideReason(o);sbtn(ICO[selB.k],()=>startRide(o),why?'':'ok',why?1:0,why||'Прокатить')}
@@ -11016,7 +11034,7 @@ function rp(){if(!G)return;hideCardTip();const ce=$('cards');const keep=ce._tab=
  if(!selB&&mode=='sel'&&sel==1&&victim&&mafiaFor(victim))card(IKNIFE,'Заказать','мафия · 35 досок',()=>orderHit(victim),0,'no');
  if(!selB&&mode=='sel'&&sel==1&&victim&&chemistFor(victim)&&!chemOrderedBy(victim))card(IPROF.chemist.u,'Химик','заказ на укол',()=>orderChem(victim),0,'ok');
  if(selB&&(selB.k=='cshard'||selB.k=='cbroken')){card(IK,'Оставить','',cancel,0,'ok');card(IX,'Убрать','осколки колонн',()=>rem(0),0,'no')}
- else if(selB){if(lavaSpecial(selB.k)){lavaSelectedCards(selB.o);ce.scrollLeft=keep;syncPanelH();return}if(selB.k=='pkg'){card(IK,'Оставить','',cancel,0,'ok');card(IW,'Забрать',selB.o.st!='land'?'ещё летит...':'посылка с лутом',()=>lootPkg(),selB.o.st!='land'?1:0,'ok');ce.scrollLeft=keep;syncPanelH();return}const o=selB.o,cd=COST[selB.k],cu=cd.o?'o':'w',dbl=!!(cd.w&&cd.o),sl=selB.k=='cinema'?'0.1–1':Math.floor((o.pp||cd[cu])*.6);card(IK,'Оставить','',cancel,0,'ok');if(o.junk){card(IX,'Убрать','мусор',()=>rem(0),0,'no');ce.scrollLeft=keep;syncPanelH();return}if(selB.k=='fwbox'&&o.rise>=1)card(ICO.fwbox,'Салют!','большой залп',()=>launchFirework(o,true),0,'ok');if(selB.k=='cinema'||selB.k=='krin'||selB.k=='minicinema'){const isK=selB.k=='krin';card(IPW,'Смотреть','',()=>{cancel();openTV(isK)})}if(RIDE_CFG[selB.k]&&o.rise>=1&&!o.junk){const why=rideReason(o),rc=RIDE_CFG[selB.k];card(ICO[selB.k],'Прокатить',why||('−'+rc.food+' еды'),()=>startRide(o),!!why)}if(selB.k=='lun'&&o.rise>=1){const ng=nightFactor()>=.5;card(ng?ISUN:IMOON,ng?'День':'Ночь','сменить',()=>startLunSwitch(o),!!G.lsw,'ok')}if(selB.k=='lunp'&&o.rise>=1){const ng=nightFactor()>=.5;card(ng?ISUN:IMOON,ng?'День':'Ночь','сменить',()=>startLunSwitch(o),!!G.lsw,'ok');card(ICO.lunp,LUNP_NAMES[o.lm||0],'Время · удерживать',()=>openLunp(o),0,'ok')}if(selB.k=='ps4'&&o.rise>=1)card(ICO.tv,o.junk?'Сломана':(o.conn?'Отключить ТВ':'К телевизору'),o.junk?'нужен ремонтник':(o.conn?'плойка подключена':'подключить PS4 к ТВ'),()=>ps4ToggleConn(o),!!o.junk,'ok');if(selB.k=='tv'&&o.rise>=1){const _ps=tvPs4(o);card(ICO.ps4,'Играть','8-бит вулкан v0.01',()=>openTvGame(o),!_ps||!!_ps.junk,'ok')}if(selB.k=='port'&&o.rise>=1)card(ISHP,'Плыть','выбрать',()=>sailPick(o),0,'ok');if(selB.k=='admiralty'&&o.rise>=1)card(ICO.admiralty,'Набрать команду','солдаты · нужен порт рядом',()=>admPick(o),0,'ok');if(selB.k=='plerik'&&o.rise>=1&&!o.junk)card(ICO.plerik,'Слушать','открыть плеер',()=>plerOpen(o,1),0,'ok');if(selB.k=='academy'&&o.rise>=1&&!o.junk)card(ICO.academy,'Учить','профессии · для порта нужен 1 плотник',()=>openAcademy(o),0,'ok');if(selB.k=='lair'&&o.rise>=1)card(IAX,'Настроить','радиус '+Math.round(o.r||LAIR_RDEF)+' кл. · убийств '+(o.kills|0),()=>openLairCfg(o),!!o.junk,'ok');if(selB.k=='vstatue'&&o.rise>=1){const lc=Math.ceil(o.lampCd||0);card(ID,'Лампада',lc>0?('ещё '+lc+' с'):'1 нефть · +5 на 30 с',()=>vstatueLamp(o),lc>0||G.oil<1,'ok')}if(selB.k=='pyat'&&o.rise>=1)card(ICO.pyat,o.off?'Открыть':'Закрыть',o.off?'магазин закрыт':'магазин открыт',()=>{o.off=!o.off;sfx('click',o.x,o.y);rp()},0,'ok');if(selB.k=='colosseum'&&o.rise>=1)card(IPW,'Смотреть','боёв '+(o.fights|0)+' · двое на арену',()=>arenaStart(o),!!G.colgo||!!G.arena,'ok');if(selB.k=='colosseum'&&o.rise>=1&&G.colgo&&!G.arena&&!G.arenaBet){const cg=G.colgo;card(IP,'Ставка на левого','50 досок → ×2 · '+ctrlName(cg.a),()=>arenaBetPlace(cg.a),G.wood<50,'ok');card(IP,'Ставка на правого','50 досок → ×2 · '+ctrlName(cg.b),()=>arenaBetPlace(cg.b),G.wood<50,'ok')}if(selB.k=='rob'&&o.rise>=1){const why=raidReason(o);card(IROB,'Грабим!',why||'налёт 1 мин · 500–1500 досок',()=>raidTry(o),!!why,'ok')}if(selB.k=='tavern'&&o.rise>=1){const fc=Math.ceil(o.pcd||0);card(IFEST,'Праздник',fc>0?'ждать '+fc+' с':'45-60 с · еда по гостям',()=>startFest(o),fc>0,'ok')}if(selB.k=='it'&&o.rise>=1)card(ICO.it,'Увидеть','все, кто здесь',()=>startSee(o),!!G.see||!!G.lsw);if(selB.k=='oil'){const l=o.lv|0;card(IAX,'Улучшить',l>=OUP.length?'макс. ур.':'ур.'+l+' <img src="'+ID+'">'+OUP[l],()=>upOil(o),l>=OUP.length||o.rise<1||G.oil<OUP[l])}if((selB.k=='house'||selB.k=='house2'||selB.k=='house3')&&o.rise>=1)card(IHT,'Размножить',!houseFree(o)?'занят':(housePairs(o).length+'/'+houseCap(o)+' пары'),()=>breedHouse(o),!houseFree(o));if(selB.k=='kon'&&o.rise>=1){const run=!!G.kon,act=run&&G.kon.o===o,ph=act?G.kon.phase:'',kIs=islAt(o.x,o.y),alive=G.people.filter(p=>!p.dead&&(!kIs||islAt(p.x,p.y)===kIs)).length;card(IHT,act?(ph=='shake'?'Трясётся…':'Идут…'):(run||G.kboom?'Занято':'Размножить'),act?(ph=='shake'?'ждём':'входят'):(run||G.kboom?'занято':(alive?'1.2× / '+alive+' · взрыв':'нет жителей')),()=>startKon(o),run||!!G.kboom||!alive,'ok')}if(selB.k=='casino'&&o.rise>=1)card(ICO.casino,'Пойти в казик','доски · нефть · еда',()=>{cancel();openCasino(o)},!!o.junk,'ok');if(selB.k=='oil'||selB.k=='stab'||selB.k=='pausesph')card(IPW,o.off?'Включить':'Выключить',selB.k=='pausesph'?(o.off?'сфера выкл':'добытчики стоят'):(o.off?'выкл':'вкл'),()=>toggleOff(o));card(IX,'Удалить','',()=>rem(0),0,'no');card(dbl?IW:(cu=='o'?ID:IW),'Продать',dbl?('+'+Math.floor(cd.w*.6)+' досок + '+Math.floor(cd.o*.6)+' нефти'):('+'+sl),()=>rem(1))}else if(mode=='del')card(IX,'Готово','',cancel,0,'no');else if(mode=='spawn')card(IP,'Отмена','',cancel,0,'no');
+ else if(selB){if(lavaSpecial(selB.k)){lavaSelectedCards(selB.o);ce.scrollLeft=keep;syncPanelH();return}if(selB.k=='pkg'){card(IK,'Оставить','',cancel,0,'ok');card(IW,'Забрать',selB.o.st!='land'?'ещё летит...':'посылка с лутом',()=>lootPkg(),selB.o.st!='land'?1:0,'ok');ce.scrollLeft=keep;syncPanelH();return}const o=selB.o,cd=COST[selB.k],cu=cd.o?'o':'w',dbl=!!(cd.w&&cd.o),sl=selB.k=='cinema'?'0.1–1':Math.floor((o.pp||cd[cu])*.6);card(IK,'Оставить','',cancel,0,'ok');if(o.junk){card(IX,'Убрать','мусор',()=>rem(0),0,'no');ce.scrollLeft=keep;syncPanelH();return}if(selB.k==='lorebook'&&o.rise>=1&&!o.junk)card(ICO.lorebook,'Прочитать','Открыть книгу',()=>loreStart(o),0,'ok loreCard');if(selB.k=='fwbox'&&o.rise>=1)card(ICO.fwbox,'Салют!','большой залп',()=>launchFirework(o,true),0,'ok');if(selB.k=='cinema'||selB.k=='krin'||selB.k=='minicinema'){const isK=selB.k=='krin';card(IPW,'Смотреть','',()=>{cancel();openTV(isK)})}if(RIDE_CFG[selB.k]&&o.rise>=1&&!o.junk){const why=rideReason(o),rc=RIDE_CFG[selB.k];card(ICO[selB.k],'Прокатить',why||('−'+rc.food+' еды'),()=>startRide(o),!!why)}if(selB.k=='lun'&&o.rise>=1){const ng=nightFactor()>=.5;card(ng?ISUN:IMOON,ng?'День':'Ночь','сменить',()=>startLunSwitch(o),!!G.lsw,'ok')}if(selB.k=='lunp'&&o.rise>=1){const ng=nightFactor()>=.5;card(ng?ISUN:IMOON,ng?'День':'Ночь','сменить',()=>startLunSwitch(o),!!G.lsw,'ok');card(ICO.lunp,LUNP_NAMES[o.lm||0],'Время · удерживать',()=>openLunp(o),0,'ok')}if(selB.k=='ps4'&&o.rise>=1)card(ICO.tv,o.junk?'Сломана':(o.conn?'Отключить ТВ':'К телевизору'),o.junk?'нужен ремонтник':(o.conn?'плойка подключена':'подключить PS4 к ТВ'),()=>ps4ToggleConn(o),!!o.junk,'ok');if(selB.k=='tv'&&o.rise>=1){const _ps=tvPs4(o);card(ICO.ps4,'Играть','8-бит вулкан v0.01',()=>openTvGame(o),!_ps||!!_ps.junk,'ok')}if(selB.k=='port'&&o.rise>=1)card(ISHP,'Плыть','выбрать',()=>sailPick(o),0,'ok');if(selB.k=='admiralty'&&o.rise>=1)card(ICO.admiralty,'Набрать команду','солдаты · нужен порт рядом',()=>admPick(o),0,'ok');if(selB.k=='plerik'&&o.rise>=1&&!o.junk)card(ICO.plerik,'Слушать','открыть плеер',()=>plerOpen(o,1),0,'ok');if(selB.k=='academy'&&o.rise>=1&&!o.junk)card(ICO.academy,'Учить','профессии · для порта нужен 1 плотник',()=>openAcademy(o),0,'ok');if(selB.k=='lair'&&o.rise>=1)card(IAX,'Настроить','радиус '+Math.round(o.r||LAIR_RDEF)+' кл. · убийств '+(o.kills|0),()=>openLairCfg(o),!!o.junk,'ok');if(selB.k=='vstatue'&&o.rise>=1){const lc=Math.ceil(o.lampCd||0);card(ID,'Лампада',lc>0?('ещё '+lc+' с'):'1 нефть · +5 на 30 с',()=>vstatueLamp(o),lc>0||G.oil<1,'ok')}if(selB.k=='pyat'&&o.rise>=1)card(ICO.pyat,o.off?'Открыть':'Закрыть',o.off?'магазин закрыт':'магазин открыт',()=>{o.off=!o.off;sfx('click',o.x,o.y);rp()},0,'ok');if(selB.k=='colosseum'&&o.rise>=1)card(IPW,'Смотреть','боёв '+(o.fights|0)+' · двое на арену',()=>arenaStart(o),!!G.colgo||!!G.arena,'ok');if(selB.k=='colosseum'&&o.rise>=1&&G.colgo&&!G.arena&&!G.arenaBet){const cg=G.colgo;card(IP,'Ставка на левого','50 досок → ×2 · '+ctrlName(cg.a),()=>arenaBetPlace(cg.a),G.wood<50,'ok');card(IP,'Ставка на правого','50 досок → ×2 · '+ctrlName(cg.b),()=>arenaBetPlace(cg.b),G.wood<50,'ok')}if(selB.k=='rob'&&o.rise>=1){const why=raidReason(o);card(IROB,'Грабим!',why||'налёт 1 мин · 500–1500 досок',()=>raidTry(o),!!why,'ok')}if(selB.k=='tavern'&&o.rise>=1){const fc=Math.ceil(o.pcd||0);card(IFEST,'Праздник',fc>0?'ждать '+fc+' с':'45-60 с · еда по гостям',()=>startFest(o),fc>0,'ok')}if(selB.k=='it'&&o.rise>=1)card(ICO.it,'Увидеть','все, кто здесь',()=>startSee(o),!!G.see||!!G.lsw);if(selB.k=='oil'){const l=o.lv|0;card(IAX,'Улучшить',l>=OUP.length?'макс. ур.':'ур.'+l+' <img src="'+ID+'">'+OUP[l],()=>upOil(o),l>=OUP.length||o.rise<1||G.oil<OUP[l])}if((selB.k=='house'||selB.k=='house2'||selB.k=='house3')&&o.rise>=1)card(IHT,'Размножить',!houseFree(o)?'занят':(housePairs(o).length+'/'+houseCap(o)+' пары'),()=>breedHouse(o),!houseFree(o));if(selB.k=='kon'&&o.rise>=1){const run=!!G.kon,act=run&&G.kon.o===o,ph=act?G.kon.phase:'',kIs=islAt(o.x,o.y),alive=G.people.filter(p=>!p.dead&&(!kIs||islAt(p.x,p.y)===kIs)).length;card(IHT,act?(ph=='shake'?'Трясётся…':'Идут…'):(run||G.kboom?'Занято':'Размножить'),act?(ph=='shake'?'ждём':'входят'):(run||G.kboom?'занято':(alive?'1.2× / '+alive+' · взрыв':'нет жителей')),()=>startKon(o),run||!!G.kboom||!alive,'ok')}if(selB.k=='casino'&&o.rise>=1)card(ICO.casino,'Пойти в казик','доски · нефть · еда',()=>{cancel();openCasino(o)},!!o.junk,'ok');if(selB.k=='oil'||selB.k=='stab'||selB.k=='pausesph')card(IPW,o.off?'Включить':'Выключить',selB.k=='pausesph'?(o.off?'сфера выкл':'добытчики стоят'):(o.off?'выкл':'вкл'),()=>toggleOff(o));card(IX,'Удалить','',()=>rem(0),0,'no');card(dbl?IW:(cu=='o'?ID:IW),'Продать',dbl?('+'+Math.floor(cd.w*.6)+' досок + '+Math.floor(cd.o*.6)+' нефти'):('+'+sl),()=>rem(1))}else if(mode=='del')card(IX,'Готово','',cancel,0,'no');else if(mode=='spawn')card(IP,'Отмена','',cancel,0,'no');
  else if(mode=='spawnH'){card(IP,'Спавн людей','держи палец на земле',()=>{},1,'mag');card(IP,'Отмена','',cancel,0,'no')}
  else if(mode=='goto'){card(IGO,'Идти','нажми на карту',()=>{},1);card(IP,'Отмена','',cancel,0,'no')}
  else if(mode=='tp'){card(ITP,'Телепорт','нажми на карту',()=>{},1);card(IP,'Отмена','',cancel,0,'no')}
@@ -11114,6 +11132,7 @@ function rp(){if(!G)return;hideCardTip();const ce=$('cards');const keep=ce._tab=
   card(ICO.snowman,'Снеговик','<img src="'+IW+'">'+COST.snowman.w,bdk('snowman'),0,'wide');card(ICO.fwbox,'Салютница','<img src="'+IW+'">'+COST.fwbox.w,bdk('fwbox'),0,'wide');
   vsep();
   card(ICO.it,'Оно','<img src="'+IW+'">'+COST.it.w+' <img src="'+ID+'">'+COST.it.o,bdk('it'),0,'wide');
+  card(ICO.lorebook,'Книга с Лором игры','<img src="'+IW+'">'+COST.lorebook.w,bdk('lorebook'),0,'wide loreCard');
   vsep();
   card(ICO.fastclean,'Служба FastClean','<img src="'+IW+'">'+COST.fastclean.w+' <img src="'+ID+'">'+COST.fastclean.o,bdk('fastclean'),0,'wide');card(ICO.antifc,'Anti Fast Clean','<img src="'+IW+'">'+COST.antifc.w+' <img src="'+ID+'">'+COST.antifc.o,bdk('antifc'),0,'wide');vsep();card(ICO.tire,'Шины','<img src="'+ID+'">1',bdk('tire'),0,'wide');card(ICO.yolka,'Ёлка','<img src="'+IW+'">'+COST.yolka.w+' <img src="'+ID+'">'+COST.yolka.o,bdk('yolka'),0,'wide');card(ICO.gift,'Подарок','<img src="'+IW+'">'+COST.gift.w,bdk('gift'),0,'wide');card(ICO.translik,'Транслик','<img src="'+IW+'">'+COST.translik.w,bdk('translik'),0,'wide');card(ICO.clover,'Клевер','<img src="'+IW+'">'+COST.clover.w,bdk('clover'),0,'wide');vsep();card(ICO.veriti,'Верити','<img src="'+IW+'">'+COST.veriti.w,bdk('veriti'),0,'wide');card(ICO.oldphone,'Техника','старый раздолбанный телефон',()=>{sub=2;rp()},0,'wide')}}
  if(ce.classList.contains('industryGrid'))compactIndustryGroups(ce);
@@ -13134,6 +13153,7 @@ $('qov').onclick=e=>{if(e.target===$('qov'))closeQuests()};
 let last=null,cv0=-1,cp0=-1,cf0=-1,co0=-1,cs0=-1,cb0=-1,chc=-1,fpsN=0,fpsT=0;
 function loop(now){
  now=(typeof now==='number'&&isFinite(now))?now:performance.now();
+ if(LORE.run){last=now;try{loreFrame(now)}catch(e){console.error('Lore scene',e);loreFinish(false)}requestAnimationFrame(loop);return}
  const prev=last;last=now;
  let dt=prev==null?0:(now-prev)/1000;
  if(!isFinite(dt)||dt<0)dt=0;dt=Math.min(.05,dt);time+=dt;
@@ -13830,6 +13850,188 @@ function lavaInit(){
 const ILAVA=icon(c=>{c.imageSmoothingEnabled=false;c.drawImage(S.drop,0,0,18,18);const im=c.getImageData(0,0,18,18),d=im.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const v=Math.max(d[i],d[i+1],d[i+2])/255;d[i]=Math.round(42+213*v);d[i+1]=Math.round(15+144*v);d[i+2]=Math.round(8+42*v)}c.putImageData(im,0,0)},18,18);
 const ILAVAPIPE=icon(c=>{c.lineWidth=8;c.strokeStyle='#3c2c32';c.beginPath();c.moveTo(4,26);c.lineTo(4,10);c.lineTo(24,10);c.lineTo(24,3);c.stroke();c.lineWidth=5;c.strokeStyle='#f0782e';c.stroke();c.lineWidth=1;c.strokeStyle='#ffdb95';c.stroke()},30,30);
 lavaInit();
+/* ---------- Книга с Лором игры: одноразовое волшебное открытие ---------- */
+const LORE={cost:12,run:null,magic:7,second:10,end:15.8};
+const loreClamp=v=>Math.min(1,Math.max(0,v));
+const loreSmooth=v=>{v=loreClamp(v);return v*v*(3-2*v)};
+const loreMix=(a,b,t)=>a+(b-a)*t;
+function lorePoly(c,points,fill,stroke){
+ c.beginPath();points.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=fill;c.fill();
+ if(stroke){c.strokeStyle=stroke;c.lineWidth=1.6;c.stroke()}
+}
+function loreStar(c,x,y,r,col,rot=0){
+ if(r<.1)return;c.save();c.translate(x,y);c.rotate(rot);
+ lorePoly(c,[[0,-r],[r*.24,-r*.22],[r,0],[r*.24,r*.22],[0,r],[-r*.24,r*.22],[-r,0],[-r*.24,-r*.22]],col);c.restore();
+}
+function loreBookArt(c,x,y,s,open=0,t=0,alpha=1){
+ c.save();c.translate(x,y);c.scale(s,s);c.globalAlpha*=alpha;c.lineJoin='miter';
+ const q=loreSmooth(open),W=47,H=29;
+ // Gold-edged leather covers, paper block and opening spine.
+ const left=-9-(W-9)*q,top=-H-5*q;
+ lorePoly(c,[[left-5,top+3],[-1,-23],[W,-34],[W+5,23],[0,38],[left-7,25]],'#2a142e','#180d20');
+ lorePoly(c,[[left-4,top],[-1,-19],[W,-36],[W+3,18],[0,33],[left-5,20]],'#773e4d','#d6a049');
+ lorePoly(c,[[0,-19],[W-3,-32],[W,18],[0,30]],'#d9b778','#9a6a47');
+ lorePoly(c,[[0,-22],[W-3,-35],[W,13],[0,25]],'#ffefbc','#ac784d');
+ for(let i=0;i<5;i++){c.strokeStyle=i%2?'#e7cf91':'#c49861';c.beginPath();c.moveTo(4,22+i*1.25);c.lineTo(W-3,10+i*1.25);c.stroke()}
+ if(q>.015){
+  const lx=left+2,ly=top+3;
+  lorePoly(c,[[lx,ly],[0,-21],[0,29],[lx-1,18]],'#d7b574','#ad744b');
+  lorePoly(c,[[lx,ly-3],[0,-25],[0,24],[lx-1,13]],'#fff1c8','#d2a35d');
+  // Fine, intentionally unreadable ink marks on each page.
+  c.save();c.globalAlpha*=Math.min(1,q*2);
+  for(let i=0;i<7;i++){const y0=-16+i*4.6;
+   c.strokeStyle=i===0?'#bd794f':'#9b7959';c.lineWidth=.9;
+   c.beginPath();c.moveTo(5,y0);c.lineTo(39-(i%3)*5,y0-9+(i%2));c.stroke();
+   c.beginPath();c.moveTo(lx+4,ly+8+i*4.6);c.lineTo(-6-(i%3)*4,y0-2);c.stroke();
+  }
+  loreStar(c,21,-12,5,'#c38b4e',Math.PI/4);c.restore();
+  // The illuminated leather cover swings up to the spine instead of popping open.
+  if(q<.5){const u=loreSmooth(q*2),f=1-u,pts=[[-45,-34],[36,-40],[49,8],[-34,22]].map(([px,py],i)=>[px*f,loreMix(py,i<2?-25:24,u)]);
+   lorePoly(c,pts,'#542c5c','#d6a049');c.save();c.globalAlpha*=f;loreStar(c,1*f,-9,16*f,'#eeb75f');loreStar(c,1*f,-9,8*f,'#fff2bf');c.restore()}
+ }else{
+  // Closed book: embossed four-point star, corner caps, brass clasp.
+  lorePoly(c,[[-45,-34],[36,-40],[49,8],[-34,22]],'#542c5c','#d6a049');
+  lorePoly(c,[[-40,-29],[32,-35],[43,5],[-31,16]],'#75446d','#9d7355');
+  lorePoly(c,[[-44,-33],[-37,-31],[-28,17],[-34,22]],'#35203d');
+  for(const [a,b] of [[-43,-33],[31,-38],[-33,14],[42,4]]){c.fillStyle='#ffcf73';c.fillRect(a,b,6,5);c.fillStyle='#fff0bc';c.fillRect(a,b,2,2)}
+  loreStar(c,1,-9,16,'#eeb75f');loreStar(c,1,-9,8,'#fff2bf');c.strokeStyle='#e7b25c';c.lineWidth=1.5;c.strokeRect(39,-7,7,10);
+ }
+ c.fillStyle='#a46c3e';c.fillRect(-1,-18,2,44);
+ c.restore();
+}
+function loreBookSprite(c,x,y){
+ // A stone lectern reads clearly at the normal world sprite size.
+ c.fillStyle='#211b29';c.fillRect(x-13,y-3,26,4);
+ c.fillStyle='#5e5367';c.fillRect(x-10,y-7,20,5);c.fillStyle='#81758a';c.fillRect(x-10,y-8,20,2);
+ c.fillStyle='#76647c';c.fillRect(x-4,y-15,8,7);c.fillStyle='#bb9b69';c.fillRect(x-5,y-15,10,2);
+ loreBookArt(c,x,y-19,.245,0,0);
+ c.fillStyle='#ffda89';c.fillRect(x-1,y-30,2,2);
+}
+function loreStopSound(r,quick=false){
+ if(!r.audio)return;const a=r.audio;r.audio=null;
+ try{const c=AU.c,n=c.currentTime;a.g.gain.cancelScheduledValues(n);a.g.gain.setTargetAtTime(0,n,quick?.018:.08);setTimeout(()=>{try{a.g.disconnect();if(a.delay)a.delay.disconnect();if(a.wet)a.wet.disconnect()}catch(_){ }},400)}catch(_){}
+}
+function loreSound(r,phase){
+ if(r.audioPhase===phase)return;
+ if(!AU.on){r.audioPhase=phase;return}
+ const c=AU.c;if(!c||c.state!=='running')return;
+ loreStopSound(r,true);r.audioPhase=phase;if(phase==='silence')return;
+ try{
+  const g=c.createGain();g.gain.value=.65;g.connect(AU.m);r.audio={g};const n=c.currentTime+.015;
+  if(phase==='magic'){
+   const d=c.createDelay(.6),wet=c.createGain();d.delayTime.value=.19;wet.gain.value=.24;g.connect(d);d.connect(wet);wet.connect(AU.m);r.audio.delay=d;r.audio.wet=wet;
+   // Original ascending celestial harmony: airy tones, harp-like chimes and soft harmonics.
+   const chords=[[48,55,60,64,67,71],[50,57,62,65,69,72],[53,60,65,69,72,76]];
+   chords.forEach((ns,i)=>ns.forEach((m,j)=>osc('sine',mtof(m),n+i*2.15+j*.025,2.4,.022,0,g, j%2?3:-3)));
+   const melody=[72,76,79,83,86,79,84,88,91,84,88,91,95,88,91,96,98,100,103];
+   melody.forEach((m,i)=>{const at=n+.25+i*.335,f=mtof(m);osc('triangle',f,at,.52,.038+i*.0008,0,g);osc('sine',f*2,at,.24,.013,0,g)});
+   osc('sine',mtof(36),n,6.85,.055,mtof(48),g);nz(n+4.8,2.12,.025,'highpass',2200,5200,g);
+  }else if(phase==='horror1'){
+   // No volume jump: sudden dissonance and descending rumble replace the harmony.
+   osc('sine',58,n,2.7,.145,31,g);osc('triangle',94,n,.8,.075,48,g);
+   osc('sawtooth',55,n+.03,1.8,.025,39,g);osc('sine',187,n+.16,2.3,.048,160,g);
+   osc('sine',193,n+.19,2.35,.04,165,g);nz(n,.8,.055,'lowpass',720,100,g);
+  }else if(phase==='horror2'){
+   [41,47,48,54].forEach((m,i)=>osc('sine',mtof(m),n+i*.12,3.8,.037,0,g));
+   osc('triangle',mtof(77),n+.15,2.1,.026,mtof(73),g);
+  }else if(phase==='vanish'){
+   [84,81,76,72].forEach((m,i)=>osc('sine',mtof(m),n+i*.15,.8,.035,0,g));
+  }
+ }catch(_){}
+}
+function loreParticleSet(){
+ return Array.from({length:104},(_,i)=>({a:Math.random()*Math.PI*2,r:.22+Math.random()*.87,d:Math.random(),speed:.18+Math.random()*.56,size:1.1+Math.random()*2.9,c:['#fff1c0','#ffe181','#fbe6ff','#a1b9ff'][i%4]}));
+}
+function loreStart(o){
+ if(LORE.run||!G||scr!=='game'||!G.bl.includes(o)||o.t!=='lorebook'||o.junk||o.rise<1||G.intro||G.raid||G.arena||G.watch||qBusy||qListOpen)return false;
+ const was=paused;cancel();paused=true;PCKEYS.clear();
+ const e=$('loreScene');const n=performance.now();
+ const r=LORE.run={g:G,o,was,elapsed:0,last:n,particles:loreParticleSet(),audioPhase:null,visualPhase:null};
+ o._loreHidden=true;$('loreToast').hidden=true;$('loreLoading').hidden=false;$('loreProgress').style.width='0%';$('lorePercent').textContent='0%';$('loreStatus').textContent='Открытие книги…';
+ document.body.classList.add('lore-active');e.hidden=false;e.focus();
+ try{draw()}catch(_){}
+ try{AU.init();AU.setTr(null);if(AU.rg&&AU.c)AU.rg.gain.setTargetAtTime(0,AU.c.currentTime,.04)}catch(_){}
+ loreSound(r,'magic');return true;
+}
+function loreFinish(consume=true){
+ const r=LORE.run;if(!r)return;
+ LORE.run=null;delete r.o._loreHidden;loreStopSound(r);
+ const e=$('loreScene');e.hidden=true;document.body.classList.remove('lore-active');
+ $('loreToast').style.opacity=0;$('loreLoading').hidden=true;
+ if(G===r.g){
+  if(consume){const i=G.bl.indexOf(r.o);if(i>=0){G.bl.splice(i,1);puff(r.o.x,r.o.y-16,26,'#ffe09a');puff(r.o.x,r.o.y-17,12,'#ba9bff');save()}}
+  paused=r.was;selB=null;mode='sel';ghost=null;rp();
+ }
+}
+function lorePhase(r,phase){
+ if(r.visualPhase!==phase){
+  r.visualPhase=phase;const toast=$('loreToast'),load=$('loreLoading');
+  toast.className=phase==='horror1'?'lore-haunt':'';
+  toast.textContent=phase==='horror1'?'Ты хотел узнать лор?':phase==='horror2'?'Лор закрыт от посторонних глаз. О нем знают только Разрабы.':'';
+  toast.hidden=!phase.startsWith('horror');load.hidden=phase!=='magic';
+ }
+ loreSound(r,phase);
+}
+function loreDrawMagic(c,w,h,r,t){
+ const A=loreClamp(t/1.1),q=loreSmooth((t-.85)/1.9),int=loreSmooth(t/6.7),scale=Math.min(w/245,h/315,2.6);
+ const originX=(r.o.x-cam.x)*cam.z+w/2,originY=(r.o.y-19-cam.y)*cam.z+h/2;
+ const cent=loreSmooth(t/1.35),x=loreMix(Math.max(10,Math.min(w-10,originX)),w/2,cent),y=loreMix(Math.max(10,Math.min(h-10,originY)),h*.49+Math.sin(t*2.1)*5,cent);
+ c.fillStyle='rgba(7,4,22,'+(.35+.54*A)+')';c.fillRect(0,0,w,h);
+ // Warm radial bloom, soft violet halo and beams converge on the open folio.
+ const glow=c.createRadialGradient(x,y,0,x,y,Math.min(w,h)*(.22+.39*int));
+ glow.addColorStop(0,'rgba(255,230,161,'+(.20+.32*int)+')');glow.addColorStop(.32,'rgba(214,157,255,'+(.15+.11*int)+')');glow.addColorStop(1,'rgba(20,7,54,0)');c.fillStyle=glow;c.fillRect(0,0,w,h);
+ c.save();c.translate(x,y);c.globalCompositeOperation='screen';
+ for(let i=0;i<14;i++){const a=i*Math.PI/7+t*.15,rr=Math.max(w,h)*.8,spread=.024+int*.026;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a-spread)*rr,Math.sin(a-spread)*rr);c.lineTo(Math.cos(a+spread)*rr,Math.sin(a+spread)*rr);c.closePath();c.fillStyle='rgba(251,218,148,'+(.017+.04*int)+')';c.fill()}
+ c.restore();
+ // Slowly spinning glyphs orbit the book; stars rise instead of flashing.
+ c.save();c.translate(x,y+13*scale);c.scale(1,.48);
+ for(let k=0;k<2;k++){const rad=scale*(76+11*k+int*14);c.strokeStyle=k?'rgba(246,192,255,.52)':'rgba(255,214,119,.75)';c.lineWidth=1.4;c.setLineDash(k?[3,8]:[20,8]);c.lineDashOffset=(k?1:-1)*t*20;c.beginPath();c.arc(0,0,rad,0,Math.PI*2);c.stroke()}
+ c.setLineDash([]);for(let i=0;i<10;i++){const a=i*Math.PI/5-t*.32;loreStar(c,Math.cos(a)*scale*(88+int*13),Math.sin(a)*scale*(88+int*13),3.7*scale,'#ffd991',a)}
+ c.restore();
+ for(const p of r.particles){const z=(p.d+t*p.speed*.22)%1,aa=p.a+t*(.24+p.speed*.18),rr=(.25+z*.82)*Math.min(w,h)*.47*p.r;const px=x+Math.cos(aa)*rr,py=y-Math.sin(z*Math.PI*.5)*h*.38+Math.sin(aa)*rr*.3;const v=Math.sin(Math.PI*z)*(.38+.6*int);
+  c.save();c.globalAlpha=v;loreStar(c,px,py,p.size*(.8+int*.8),p.c,aa);c.restore()}
+ // Floating constellation above the book, lines turning toward the center star.
+ const sy=y-scale*(80+17*int),sx=x;
+ c.save();c.globalAlpha=q;c.strokeStyle='rgba(255,219,153,.6)';c.lineWidth=1.25;
+ for(let i=0;i<5;i++){let a=t*.22+i*Math.PI*2/5,px=sx+Math.cos(a)*scale*(22+i%2*9),py=sy+Math.sin(a)*scale*20;c.beginPath();c.moveTo(sx,sy);c.lineTo(px,py);c.stroke();loreStar(c,px,py,scale*4.5,'#ffe3aa',a)}
+ const starGlow=c.createRadialGradient(sx,sy,0,sx,sy,scale*30);starGlow.addColorStop(0,'rgba(255,239,189,.8)');starGlow.addColorStop(1,'rgba(255,229,179,0)');c.fillStyle=starGlow;c.fillRect(sx-scale*30,sy-scale*30,scale*60,scale*60);
+ loreStar(c,sx,sy,scale*(9+6*int),'#fff7d9',t*.35);c.restore();
+ const bs=loreMix(Math.max(.25,cam.z*.245),scale,cent);loreBookArt(c,x,y,bs,q,t);
+ loreStar(c,x,y-20*bs,bs*(3+11*int),'rgba(255,249,207,.82)',0);
+}
+function loreDrawVanish(c,w,h,r,u){
+ const fade=1-loreSmooth(u),k=loreSmooth(u);
+ c.fillStyle='rgba(7,4,16,'+fade+')';c.fillRect(0,0,w,h);
+ const x0=w/2,y0=h*.52,px=Math.max(8,Math.min(w-8,(r.o.x-cam.x)*cam.z+w/2)),py=Math.max(8,Math.min(h-8,(r.o.y-19-cam.y)*cam.z+h/2));
+ const x=loreMix(x0,px,k),y=loreMix(y0,py,k),s=loreMix(Math.min(w/245,h/315,2.6),cam.z*.245,k);
+ loreBookArt(c,x,y,s,0,0,1-loreSmooth((u-.35)/.65));
+ for(const p of r.particles.slice(0,38)){const a=p.a,rad=(18+p.r*55)*k;c.save();c.globalAlpha=Math.sin(Math.PI*u)*.85;loreStar(c,x+Math.cos(a)*rad,y+Math.sin(a)*rad-20*k,p.size,p.c,a);c.restore()}
+}
+function loreFrame(now){
+ const r=LORE.run;if(!r)return;
+ if(G!==r.g||scr!=='game'){loreFinish(false);return}
+ const dt=Math.max(0,Math.min(.25,(now-r.last)/1000));r.last=now;r.elapsed+=dt;const t=r.elapsed;
+ const v=$('loreCanvas'),w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);
+ if(v.width!==Math.round(w*d)||v.height!==Math.round(h*d)){v.width=Math.round(w*d);v.height=Math.round(h*d)}
+ const c=v.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+ const toast=$('loreToast');
+ if(t<LORE.magic){lorePhase(r,'magic');loreDrawMagic(c,w,h,r,t);const prog=Math.min(99,Math.floor(t/LORE.magic*100));$('loreProgress').style.width=prog+'%';$('loreStatus').textContent=t<2.1?'Открытие книги…':t<5.2?'Расшифровка страниц…':'Почти готово…';$('lorePercent').textContent=prog+'%';toast.style.opacity=0}
+ else if(t<9.65){
+  lorePhase(r,'horror1');c.fillStyle='#000';c.fillRect(0,0,w,h);toast.style.opacity=loreClamp((t-7)/.13)*loreClamp((9.65-t)/.4);
+ }else if(t<LORE.second){lorePhase(r,'silence');c.fillStyle='#000';c.fillRect(0,0,w,h);toast.style.opacity=0}
+ else if(t<14.3){
+  lorePhase(r,'horror2');c.fillStyle='#000';c.fillRect(0,0,w,h);toast.style.opacity=loreClamp((t-10)/.22)*loreClamp((14.3-t)/.4);
+ }else if(t<LORE.end){lorePhase(r,'vanish');toast.style.opacity=0;loreDrawVanish(c,w,h,r,loreClamp((t-14.3)/(LORE.end-14.3)))}
+ else loreFinish(true);
+}
+function loreInit(){
+ BB.lorebook=[-13,-34,26,38];COST.lorebook={w:LORE.cost,o:0};BUILD_INFO.lorebook={n:'Книга с Лором игры',d:'Древняя книга. Выбери её и нажми «Прочитать».'};
+ ICO.lorebook=icon(c=>loreBookSprite(c,22,40),44,44);
+ document.addEventListener('keydown',e=>{if(LORE.run){e.preventDefault();e.stopImmediatePropagation()}},true);
+ document.addEventListener('visibilitychange',()=>{if(LORE.run)LORE.run.last=performance.now()});
+}
+
+loreInit();
 
 newG(Math.random()*1e6|0,-1);seedTrees(42);
 requestAnimationFrame(loop);
