@@ -777,9 +777,39 @@ body.lore-active> :not(#cv):not(#loreScene):not(script){visibility:hidden!import
 #cards .loreCard{grid-template-rows:minmax(0,1fr) auto;gap:0;padding:3px}
 #cards .loreCard>img{height:27px}
 #cards .loreCard>b{display:block;text-align:center;font-size:7px;line-height:1.2;color:#ffe1b6;max-width:100%}
+#petDialog{font:inherit;color:#fff3dc;background:#25202f;border:3px solid #e8a162;box-shadow:0 6px 0 #120e1c,0 12px 50px #100a18;width:min(385px,92vw);max-height:88dvh;overflow:auto;box-sizing:border-box;padding:12px;touch-action:pan-y;line-height:1.55;font-size:10px}
+#petDialog::backdrop{background:#100a1bb8}
+#petDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}#petDialog h2{color:#ffdc9e;font-size:12px;line-height:1.65;margin:0;overflow-wrap:anywhere}
+#petDialog button,#petControl button{font:inherit;line-height:1.5;color:#ffefcf;background:#554259;border:2px solid #271d2d;box-shadow:inset 0 2px #8c6b7b,inset 0 -3px #392a40;min-height:36px;padding:8px;cursor:pointer}
+#petDialog button:active,#petControl button:active{transform:translateY(2px);background:#8c594d}#petDialog button:disabled{opacity:.48;cursor:default}
+#petClose{font-size:18px!important;flex:0 0 36px}
+#petPortrait{display:block;width:min(100%,240px);height:auto;aspect-ratio:8/5;margin:0 auto 4px;image-rendering:pixelated;background:radial-gradient(ellipse,#44334a 0%,#25202f 75%)}
+#petDetails,#petStatus{color:#e9cda6;font-size:9px;overflow-wrap:anywhere;text-align:center}
+.petTrack{height:13px;border:2px solid #160f1b;background:#130f1b;margin:8px 0 5px;padding:2px}.petTrack i{display:block;width:0;height:100%;background:linear-gradient(90deg,#d77943,#ffde83);transition:width .2s}
+#petAbility{font-size:9px;color:#c6becb;line-height:1.7;margin:12px 0}
+#petActions label{display:block;color:#ffda99;margin-bottom:4px}.petRename{display:flex;gap:4px;margin-bottom:8px}.petRename input{flex:1;min-width:0;background:#171320;color:#fff3dc;border:2px solid #66526b;font:inherit;padding:8px;font-size:12px;touch-action:auto}
+.petButtons{display:grid;grid-template-columns:1fr 1fr;gap:4px}.petButtons button:first-child{grid-column:span 2}.petButtons button:last-child,#petPipe{background:#8c593f;box-shadow:inset 0 2px #dca578,inset 0 -3px #5f423b}#petPipe{width:100%}
+#petHatchScene,#petControl{position:fixed;inset:0;z-index:3100;overflow:hidden;touch-action:none;outline:0}
+#petHatchScene{background:radial-gradient(ellipse at 50% 45%,#3b2b44df,#0d0a17fa)}
+#petHatchCanvas{width:100%;height:100%;position:absolute;inset:0;image-rendering:pixelated}#petHatchText{position:absolute;bottom:15%;left:5%;right:5%;text-align:center;color:#fff0c8;text-shadow:0 0 12px #ffae67,2px 2px #2c1725;font-size:clamp(11px,3vw,16px);line-height:1.9;overflow-wrap:anywhere}
+body.pet-hatching> :not(#cv):not(#petHatchScene):not(script),body.pet-control> :not(#cv):not(#petControl):not(script){visibility:hidden!important;pointer-events:none!important}
+#petControl{pointer-events:auto;font:inherit;color:#fff0c8;font-size:10px}
+.petControlTop,.petControlBottom{position:absolute;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.petControlTop{top:max(8px,env(safe-area-inset-top));background:#241c2bcc;padding:6px;border:2px solid #e0a668;box-sizing:border-box}
+.petControlBottom{bottom:max(15px,env(safe-area-inset-bottom));align-items:flex-end}.petDpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:3px}.petDpad button{padding:0;font-size:15px;touch-action:none;user-select:none}.petDpad #petDirup{grid-column:2}.petDpad #petDirleft{grid-row:2;grid-column:1}.petDpad #petDirdown{grid-row:2;grid-column:2}.petDpad #petDirright{grid-row:2;grid-column:3}.petFlight{display:flex;flex-direction:column;gap:5px;max-width:48%}
+#petHatchScene[hidden],#petControl[hidden],#petActions[hidden],#petPipe[hidden]{display:none!important}
 </style>
 </head>
-<body><dialog id="drPanel"></dialog><dialog id="lavaNetwork"></dialog><dialog id="lavaMars"><button aria-label="Закрыть">×</button><h2>Volcano Civilization ||</h2><p>Скоро</p></dialog><div id="raidHP" hidden onclick="bossFocus()"></div>
+<body><dialog id="petDialog" aria-labelledby="petTitle">
+<header><h2 id="petTitle">Дракончик</h2><button id="petClose" aria-label="Закрыть">×</button></header>
+<canvas id="petPortrait" width="160" height="100"></canvas>
+<div id="petDetails"></div><div class="petTrack"><i id="petBar"></i></div><div id="petStatus"></div><p id="petAbility"></p>
+<div id="petActions" hidden><label for="petName">Имя</label><div class="petRename"><input id="petName" maxlength="22" autocomplete="off"><button id="petRename">OK</button></div><div class="petButtons"><button id="petFeed">🍎 Кормить · 5 еды</button><button id="petPat">♥ Погладить</button><button id="petDrive">Управлять</button></div></div>
+<button id="petPipe">Разрез вулкана · трубы</button>
+</dialog>
+<div id="petHatchScene" role="dialog" aria-modal="true" aria-label="Вылупление дракончика" tabindex="-1" hidden><canvas id="petHatchCanvas"></canvas><div id="petHatchText" role="status" aria-live="polite"></div></div>
+<div id="petControl" hidden><div class="petControlTop"><span id="petControlName"></span><button id="petExit">× Выйти</button></div><div class="petControlBottom"><div class="petDpad"><button id="petDirup" aria-label="Вверх">▲</button><button id="petDirleft" aria-label="Влево">◀</button><button id="petDirdown" aria-label="Вниз">▼</button><button id="petDirright" aria-label="Вправо">▶</button></div><div class="petFlight"><button id="petFly">Приземлиться</button><button id="petControlPat">♥</button></div></div></div>
+<dialog id="drPanel"></dialog><dialog id="lavaNetwork"></dialog><dialog id="lavaMars"><button aria-label="Закрыть">×</button><h2>Volcano Civilization ||</h2><p>Скоро</p></dialog><div id="raidHP" hidden onclick="bossFocus()"></div>
 
 <canvas id="cv"></canvas><div id="loreScene" role="dialog" aria-modal="true" aria-label="Книга с Лором игры" tabindex="-1" hidden><canvas id="loreCanvas"></canvas><div id="loreLoading"><div id="loreStatus">Открытие книги…</div><div id="loreProgressTrack"><i id="loreProgress"></i></div><div id="lorePercent">0%</div></div><div id="loreToast" role="status" aria-live="polite" hidden></div></div><div id="vig"></div><div id="lfl" style="position:fixed;inset:0;background:#fffef2;opacity:0;pointer-events:none;z-index:999"></div>
 <div id="ad" aria-hidden="true"><div id="adbox"><button id="adclose" type="button" aria-label="Закрыть">×</button><div id="adbody"></div></div></div>
@@ -1759,7 +1789,7 @@ function fireMeteor(){if(!G||(G.mcd||0)>0||!ghost)return;if(window.__trollpage){
  G.mets.push({x:cx0,y:cy0,d:3.4,t:0,big:true,boss:1});
  G.mev={p:0,b:0,t:0,n:N+1};G.qmet=1;G.mcd=MCD;G.mcl=-1;addNews('с неба падали метеориты',cx0,cy0);mode='sel';ghost=null;hint('');toast('МЕТЕОРИТНЫЙ ДОЖДЬ!');sfx('alarm');rp()}
 function metHit(g,m){const r=m.boss?42:(m.big?28:16),x=m.x,y=m.y,ev=g.mev||{p:0,b:0};
- for(const p of g.people)if(!p.dead&&!p.hid&&Math.hypot(p.x-x,p.y-y)<r+2){const was=p.dead;killPersonAt(g,p);if(p.dead&&!was){ev.p++;puff(p.x,p.y-4,8,'#ff7a1a')}}
+ for(const p of g.people)if(!p.dead&&!p.hid&&Math.hypot(p.x-x,p.y-y)<r+2){const was=p.dead;if(!petGuard(g,p))killPersonAt(g,p);if(p.dead&&!was){ev.p++;puff(p.x,p.y-4,8,'#ff7a1a')}}
  for(const sl of g.slimes.slice())if(Math.hypot(sl.x-x,sl.y-y)<r+4){g.slimes.splice(g.slimes.indexOf(sl),1);puff(sl.x,sl.y-3,6,'#ff7a1a')}for(const a of (g.animals||[]).slice())if(Math.hypot(a.x-x,a.y-y)<r+4){g.animals.splice(g.animals.indexOf(a),1);puff(a.x,a.y-3,6,'#ff6a1a')}
  for(const h of g.houses.slice())if(Math.hypot(h.x-x,h.y-y)<r+7){destroyHouse(h);ev.b++}
  for(const o of g.oils.slice())if(Math.hypot(o.x-x,o.y-y)<r+7){g.oils.splice(g.oils.indexOf(o),1);ev.b++;sfx('crumble',o.x,o.y);puff(o.x,o.y-8,12,'#ff7a1a')}
@@ -1829,7 +1859,7 @@ function lashLightning(g,x,y){
  g.lflash=.32;
  const S=g.storm||(g.storm={k:0,tr:0,b:0});
  sfx('zap',x,y);if(Math.random()<.55)sfx('thunder',x,y);
- for(const p of g.people)if(!p.dead&&!p.hid&&Math.hypot(p.x-x,p.y-y)<13){const was=p.dead;killPersonAt(g,p);if(p.dead&&!was){S.k++;puff(p.x,p.y-4,12,'#fff3a0')}}
+ for(const p of g.people)if(!p.dead&&!p.hid&&Math.hypot(p.x-x,p.y-y)<13){const was=p.dead;if(!petGuard(g,p))killPersonAt(g,p);if(p.dead&&!was){S.k++;puff(p.x,p.y-4,12,'#fff3a0')}}
  for(const t of g.trees)if(!t.dead&&Math.hypot(t.x-x,t.y-y)<15){t.dead=.01;t.n=0;S.tr++}
  for(const b of g.bl.slice())if(b.rise>=1&&Math.hypot(b.x-x,b.y-y)<17&&Math.random()<.4){blastBl(g,b);S.b++}
  for(const h of g.houses.slice())if(Math.hypot(h.x-x,h.y-y)<16&&Math.random()<.25){destroyHouse(h);S.b++}
@@ -1867,7 +1897,7 @@ function tornadoTick(g,dt){
     p.tornCd=time+2.5;
     let ok=false;
     if(Math.random()>=.5)for(let k=0;k<50;k++){const a=Math.random()*6.283,r=55+Math.random()*110,x=T.x+Math.cos(a)*r,y=T.y+Math.sin(a)*r*.7;if(walk(x,y)){p.x=x;p.y=y;p.sx=x;p.sy=y;p.jz=0;p.st='idle';p.t=.4;ok=true;break}}
-    if(!ok){p.jz=0;const was=p.dead;killPersonAt(g,p);if(p.dead&&!was){puff(p.x,p.y-4,12,'#c9b08a');T.k++}}
+    if(!ok){p.jz=0;const was=p.dead;if(!petGuard(g,p))killPersonAt(g,p);if(p.dead&&!was){puff(p.x,p.y-4,12,'#c9b08a');T.k++}}
    }
   }
  }
@@ -1883,7 +1913,7 @@ function lavaTick(g,dt){
  L.t+=dt;
  const u=Math.min(1,L.t/L.dur),r0=L.r,r=L.rmax*(1-Math.pow(1-u,1.7));
  L.r=r;
- for(const p of g.people)if(!p.dead&&!p.hid){const d=Math.hypot(p.x-L.x,p.y-L.y);if(d<=r+3&&d>r0-2){const was=p.dead;killPersonAt(g,p);if(p.dead&&!was){L.k++;puff(p.x,p.y-4,10,'#ff7a1a');sfx('burn',p.x,p.y)}}}
+ for(const p of g.people)if(!p.dead&&!p.hid){const d=Math.hypot(p.x-L.x,p.y-L.y);if(d<=r+3&&d>r0-2){const was=p.dead;if(!petGuard(g,p))killPersonAt(g,p);if(p.dead&&!was){L.k++;puff(p.x,p.y-4,10,'#ff7a1a');sfx('burn',p.x,p.y)}}}
  for(const t of g.trees)if(!t.dead){const d=Math.hypot(t.x-L.x,t.y-L.y);if(d<=r&&d>r0){t.dead=.01;t.n=0;L.tr=(L.tr||0)+1}}
  fenceBlast(L.x,L.y,r);
  for(const h of g.houses.slice())if(Math.hypot(h.x-L.x,h.y-L.y)<r){destroyHouse(h);L.b++}
@@ -2239,7 +2269,7 @@ ICO.academy=ic('academy',56);
 ICO.dumber=ic('dumber',56);
 const RIMG={};['house','oil','cleaner','cinema','krin','house2','house3','stab'].forEach(k=>{const im=document.createElement('img');im.src=ICO[k];RIMG[k]=im});
 /* ---------- игра ---------- */
-function newG(seed,slot,diff){G=null;fenceClear();layoutArchipelago(seed);G={seed,slot,diff:diff||'normal',q:0,qc:0,stBirth:0,stDeath:0,stBuilt:0,qs:[],qmet:0,wood:0,food:3,slimes:[],animals:[],sr:0,oil:0,lava:0,lavaPipes:[],lavaSeq:0,oils:[],stab:100,stt:0,er:null,wn:0,rains:[],bl:[],exps:[],sup:genSup(diff),avail:2,people:[],trees:[],houses:[],pkgs:[],pkgT:135,intro:null,puddles:[],cleaners:[],repairers:[],mafia:[],guards:[],corpses:[],tmr:0,rg:0,sp:0,em:0,tpFx:[],sails:[],rafts:[],shipFx:[],news:[],talk:null};seedSlimes(26)}
+function newG(seed,slot,diff){G=null;fenceClear();layoutArchipelago(seed);G={seed,slot,diff:diff||'normal',q:0,qc:0,stBirth:0,stDeath:0,stBuilt:0,qs:[],qmet:0,wood:0,food:3,slimes:[],animals:[],sr:0,oil:0,lava:0,lavaPipes:[],lavaSeq:0,pets:[],petSeq:0,oils:[],stab:100,stt:0,er:null,wn:0,rains:[],bl:[],exps:[],sup:genSup(diff),avail:2,people:[],trees:[],houses:[],pkgs:[],pkgT:135,intro:null,puddles:[],cleaners:[],repairers:[],mafia:[],guards:[],corpses:[],tmr:0,rg:0,sp:0,em:0,tpFx:[],sails:[],rafts:[],shipFx:[],news:[],talk:null};seedSlimes(26)}
 const addTree=(x,y,g)=>{const is=islAt(x,y);G.trees.push({x,y,hp:5,g,dead:0,sh:0,n:0,cool:0,isl:is?is.id:-1,v:hash(x|0,y|0,7)<.3?1:0})};
 function randLand(is,minD){
  if(!is)return null;
@@ -2399,8 +2429,8 @@ function spawnPuddles(g,n){
 function lose(g){lavaErupt(g);const sh=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
  const hs=sh(g.houses),bs=sh(g.bl.filter(b=>b.t!='barrel'&&!lavaIndustry(b.t))),ps=sh(g.people.filter(p=>!p.dead)),nh=Math.round(hs.length/2),nb=Math.round(bs.length/2),np=Math.round(ps.length/2);
  hs.slice(0,nh).forEach(destroyHouse);bs.slice(0,nb).forEach(b=>{const i=g.bl.indexOf(b);if(i<0)return;g.bl.splice(i,1);if(b.who){const p=b.who;p.hid=0;p.x=b.x;p.y=b.y+3;p.st='idle';p.t=.3}sfx('crumble',b.x,b.y);puff(b.x,b.y-8,20,'#c8924f');puff(b.x,b.y-8,10,'#a8342a')});
- ps.slice(0,np).forEach(p=>{p.dead=2;puff(p.x,p.y-4,10,'#fff')});
- toast('Погибло: зданий '+(nh+nb)+', людей '+np)}
+ let lost=0;ps.slice(0,np).forEach(p=>{if(petGuard(g,p))return;p.dead=2;lost++;puff(p.x,p.y-4,10,'#fff')});
+ toast('Погибло: зданий '+(nh+nb)+', людей '+lost)}
 function eruptTick(g,dt){const e=g.er;e.t+=dt;
  if(e.t<8)for(let i=0;i<3;i++){const wc=['#ffffff','#f4f7ff','#fff6d8','#dfe9ff'];PA.push({x:C+(Math.random()-.5)*14,y:C-4,vx:(Math.random()-.5)*80,vy:-80-Math.random()*70,l:1.8,m:1.8,c:wc[Math.random()*4|0],s:2+(Math.random()*2|0),k:0,g:95})}
  if(e.t<9&&Math.random()<.4)PA.push({x:C+(Math.random()-.5)*18,y:C-6,vx:(Math.random()-.5)*10,vy:-20-Math.random()*10,l:5,m:5,s:7,k:1});
@@ -2541,7 +2571,7 @@ function islBuildable(is){
 }
 const ISL_LOCK_TXT='Только на острове, где уже есть жители';
 function buildHintText(k,sp){
- if(lavaSpecial(k)){const c=LAVA_CFG[k];return c.n+' · '+(c.l?lavaFormat(c.l)+' лавы':c.o+' нефти')+' — '+c.d}
+ if(lavaSpecial(k)){const c=LAVA_CFG[k];return c.n+' · '+[c.o?c.o+' нефти':'',c.l?lavaFormat(c.l)+' лавы':''].filter(Boolean).join(' + ')+' — '+c.d}
  const pr=buildPrice(k,sp),cost=costString(pr);
  if(sp!=null&&G&&G.sup&&G.sup[sp])return G.sup[sp].n+' · '+cost+' — '+BUILD_INFO.stab.d+' Тапни по земле острова, где уже есть жители.';
  const it=BUILD_INFO[k]||{n:'Постройка',d:'Что-то полезное. Наверное.'};
@@ -3256,7 +3286,7 @@ function drawYolkaBody(c,x,y){
  const orn=[[-11,-15,'#ff3355'],[5,-13,'#ffd23a'],[11,-17,'#5ec8ff'],[-6,-27,'#ffd23a'],[8,-29,'#ff3355'],[-9,-33,'#7be07b'],[3,-42,'#ff4d6d'],[-3,-47,'#5ec8ff'],[0,-20,'#ffffff']];
  for(const[ox,oy,oc]of orn){c.fillStyle=oc;c.fillRect(x+ox-1,y+oy,3,3);c.fillStyle='#fff';c.fillRect(x+ox-1,y+oy,1,1)}
 }
-function dBl(c,o,st){if(o.t==='lorebook'&&o._loreHidden)return;if(['lavalab','lavarig','lavabunker','volcanostatue','launchpad','rocket'].includes(o.t)){lavaSprite(c,o);return}const x=Math.round(o.x),y=Math.round(o.y),t=o.t,b=BB[t],R=o.rise<1;
+function dBl(c,o,st){if(o.t==='lorebook'&&o._loreHidden)return;if(['lavalab','lavarig','lavabunker','lavaincubator','volcanostatue','launchpad','rocket'].includes(o.t)){lavaSprite(c,o);return}const x=Math.round(o.x),y=Math.round(o.y),t=o.t,b=BB[t],R=o.rise<1;
  if(R){const h=Math.ceil(-b[1]*o.rise);c.save();c.beginPath();c.rect(x-40,y-h,80,h+4);c.clip()}
  c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x+b[0]+1,y-1,b[2]-2,3);
  if(t==='lorebook'){loreBookSprite(c,x,y)}
@@ -7755,7 +7785,7 @@ function watchStabilityTick(g,dt){
  if(g.watch&&!g.er&&!(g.coldT>0)&&g.watch.t>2.8){if(g.watch.kr)g.stab=Math.max(0,g.stab-dt*95);else{g.stab=Math.max(0,g.stab-dt*6);if(g.stab<=0)startErupt()}}
 }
 function update(dt){
- if(G.slot>=0)lavaTick(G,dt);
+ if(G.slot>=0){lavaIndustryTick(G,dt);petTick(G,dt)}
  dragonFireTick(G,dt);
  if(G.dragonExit&&(G.dragonExit.t+=dt)>=1.25)G.dragonExit=null;
  if(G.slot>=0&&G.boss){
@@ -8131,7 +8161,7 @@ function update(dt){
   if(g.watch&&!g.watch.kr)continue;if(o.off){o.gw=0;continue}if(o.gw>0){o.gw-=dt;if(o.gw<=0){o.gw=0;o.gl=1;toast('Добытчик заглючил: нефть ×5!')}}o.ph+=dt*(o.gl?10:5.2);const k=Math.floor((o.ph+1.5708)/6.2832);
   if(k!=o.k){o.k=k;sfx('pump',o.x,o.y);puff(o.x-10,o.y-3,3,'#7a6a52');for(let i=0;i<3;i++)PA.push({x:o.x-10,y:o.y-4,vx:(Math.random()-.5)*20,vy:-25-Math.random()*20,l:.7,m:.7,c:'#14101a',s:1,k:0,g:90})}
   if(Math.random()<dt*2)PA.push({x:o.x+6,y:o.y-12,vx:3,vy:-12,l:2,m:2,s:2,k:1});if(o.gl&&Math.random()<dt*14)PA.push({x:o.x+(Math.random()-.5)*16,y:o.y-12,vx:(Math.random()-.5)*60,vy:-30,l:.5,m:.5,c:Math.random()<.5?'#ff2bd6':'#2bffe8',s:1,k:0,g:60});
-  if((o.mtc=(o.mtc||0)-dt)<=0){o.mtc=1;o.mtb=1+.5*traitNear(o,'moti',90)}o.t+=dt*(o.gl?5:1)*(1+.5*(o.lv|0))*(o.mtb||1);if(o.t>=10){o.t-=10;g.oil=fmtO(g.oil+1);sfx('oil',o.x,o.y);FL.push({x:o.x,y:o.y-22,l:1,f:2});puff(o.x,o.y-10,6,'#c9b36a')}}
+  if((o.mtc=(o.mtc||0)-dt)<=0){o.mtc=1;o.mtb=1+.5*traitNear(o,'moti',90)}o.t+=dt*(o.gl?5:1)*(1+.5*(o.lv|0))*(o.mtb||1)*(1+petElec(g));if(o.t>=10){o.t-=10;g.oil=fmtO(g.oil+1);sfx('oil',o.x,o.y);FL.push({x:o.x,y:o.y-22,l:1,f:2});puff(o.x,o.y-10,6,'#c9b36a')}}
  if(!g.er){
   if(g.coldT>0){g.coldT=Math.max(0,g.coldT-dt);g.stab=100;g.wn=0}
   else if(g.oils.some(o=>o.rise>=1&&!o.off)&&!(g.watch&&!g.watch.kr)){g.stt+=dt;if(g.stt>=1){g.stt-=1;let d=0;for(const o of g.oils)if(o.rise>=1&&!o.off)d+=(1+Math.random()*3)*(o.gl?5:1)*(1+.2*(o.lv|0));g.stab=Math.max(0,Math.min(100,g.stab-d+g.bl.reduce((s,b)=>s+(b.t=='stab'&&!b.off&&!b.junk&&!g.watch&&b.rise>=1?2:0),0)+statueStab(g)));if(g.stab<40&&!g.wn){g.wn=1;toast('Остров нестабилен!')}if(g.stab<=0)startErupt()}}
@@ -9399,7 +9429,7 @@ function draw(){
    if(o.sel&&o.prof&&IPROF[o.prof]){const px=Math.round(o.x),py=Math.round(o.y-(o.jz|0)-((o.chatT>0&&o.chatLine)?(KG?66:52):41));cx.fillStyle='rgba(26,13,8,.65)';cx.fillRect(px-7,py-1,14,13);cx.drawImage(IPROF[o.prof].c,px-5,py+1,10,10)}
    if(o.sel&&o.tr){const ta=o.trE||o.tr,ix=Math.round(o.x),iy=Math.round(o.y-(o.jz|0)-((o.chatT>0&&o.chatLine)?(KG?50:36):25));cx.fillStyle='rgba(26,13,8,.6)';cx.fillRect(ix-14,iy-1,28,11);for(let k2=0;k2<3;k2++){const tt=TRAITS[ta[k2]]||TRAITS.norm;cx.drawImage(tt.c,0,0,8,8,ix-12+k2*9,iy,8,8)}}}
   else if(k==21)dAndrey(cx,o);else if(k==7)dCleaner(cx,o);else if(k==11)dRepairer(cx,o);else if(k==13)dFastCleaner(cx,o);else if(k==15)dAntiCleaner(cx,o);else if(k==8)dMafia(cx,o);else if(k==10)dPolice(cx,o);else if(k==9){if(o.rot){cx.save();cx.translate(Math.round(o.x),Math.round(o.y-(o.z||0)));cx.rotate(o.rot);cx.translate(-Math.round(o.x),-Math.round(o.y-(o.z||0)));dCorpse(cx,o);cx.restore()}else dCorpse(cx,o)}else if(k==4)dSlime(o);else if(k==14)dAnimal(o);else if(k==5){if(o.needBuild&&o.rise<1)drawBuildGhost(o);dOil(cx,o);if(SNOWON&&o.rise>=1)snowCap('oil',o.x,o.y)}else if(k==6){if(o.needBuild&&o.rise<1)drawBuildGhost(o);dBl(cx,o);if(SNOWON&&o.rise>=1)snowCap(o.t,o.x,o.y)}else if(k==12)dFence(cx,o);else{cx.globalAlpha=.75;if(o.k=='rain'){cx.globalAlpha=.3;cx.fillStyle=o.ok?'#5bd15b':'#ff4040';cx.beginPath();cx.arc(o.x,o.y,45,0,6.283);cx.fill();dCloud(cx,o.x,o.y-30,time,.8)}else if(o.k!='house'&&o.k!='oil'&&BB[o.k])gdraw(o);else if(o.k=='oil'){dOil(cx,{x:o.x,y:o.y,ph:time*3,rise:1,t:0},1);cx.fillStyle=o.ok?'rgba(80,255,80,.4)':'rgba(255,40,40,.5)';cx.fillRect(Math.round(o.x)-11,Math.round(o.y)-20,22,23)}else cx.drawImage(o.ok?S.hg:S.hr,Math.round(o.x)-10,Math.round(o.y)-15);cx.globalAlpha=1}}
- ctrlDrawWorld();drawDragonFires(G);if(G.boss)bossDraw(G.boss);else if(G.slot>=0&&G.dragonExit)drawDragonExit(G.dragonExit);
+ drawPetsWorld(cx,G);ctrlDrawWorld();drawDragonFires(G);if(G.boss)bossDraw(G.boss);else if(G.slot>=0&&G.dragonExit)drawDragonExit(G.dragonExit);
  fxBloom(nf);
  if(G.king&&!G.king.dead&&!G.king.hid){
   const kg=G.king,zz=Math.max(.2,Math.min(9,cam.z)),fa=Math.max(0,Math.min(1,(1.55-zz)/.35));
@@ -9598,6 +9628,7 @@ function drawPcHover(){
 const PCKEYS=new Set();
 function pcVis(id){const e=$(id);return e&&e.style.display!=='none'}
 function pcKeyTick(dt){
+ if(PET.control)return;
  if(!ISPC||scr!='game')return;
  if(CTRL.on){CTRL.jx=(PCKEYS.has('KeyD')?1:0)-(PCKEYS.has('KeyA')?1:0);CTRL.jy=(PCKEYS.has('KeyS')?1:0)-(PCKEYS.has('KeyW')?1:0);return}
  if(paused||!G){pcHov=null;return}
@@ -9750,7 +9781,7 @@ const _bk=b=>b.t+'|'+Math.round(b.x)+'|'+Math.round(b.y),_hk=h=>Math.round(h.x)+
    const kept=localArr.filter(x=>{const k=keyFn(x);return !rKeys.has(k)&&!tomb.has(k)&&!lastSet.has(k)});
    return remoteArr.filter(x=>!tomb.has(keyFn(x))).concat(kept);
   };
-  const _ro=(s.oils||[]).map(o=>({x:o.x,y:o.y,rise:Number.isFinite(o.rise)?Math.max(0,Math.min(1,o.rise)):1,needBuild:o.needBuild|0,buildT:o.buildT||0,t:o.t||0,ph:0,k:0,off:o.off|0,lv:o.lv|0,gl:o.gl|0,gw:o.gw||0,afc:o.afc|0})),_rb=(s.bl||[]).map(b=>({x:b.x,y:b.y,t:b.t,rite:b.rite,lid:b.lid,armor:b.armor,lavaT:b.lavaT||0,rocket:b.rocket||0,rise:Number.isFinite(b.rise)?Math.max(0,Math.min(1,b.rise)):1,needBuild:b.needBuild|0,buildT:b.buildT||0,batT:b.batT,batMax:b.batMax,off:b.off|0,tm:0,ph:0,in:0,who:null,w:0,bk:Number.isFinite(b.bk)?b.bk:.08,sup:b.sup,pp:b.pp,junk:b.junk|0,pdir:b.pdir|0,reels:b.reels||null,roll:b.roll||null,r:b.t=='lair'?(b.r||LAIR_RDEF):0,cd:b.cd||0,kills:b.kills|0,fights:b.fights|0,lampT:b.lampT||0,lampCd:b.lampCd||0,rot:b.rot||0,sess:0,rides:b.rides|0,riders:[],afc:b.afc|0,fest:b.fest||0,pcd:b.pcd||0,lm:b.lm||0,conn:b.conn||0,psBest:b.psBest||0,evN:b.evN||0})),_rh=(s.houses||[]).map(h=>({x:h.x,y:h.y,rise:Number.isFinite(h.rise)?Math.max(0,Math.min(1,h.rise)):1,needBuild:h.needBuild|0,buildT:h.buildT||0,pairs:[],big:Math.min(2,h.big|0),afc:h.afc|0}));
+  const _ro=(s.oils||[]).map(o=>({x:o.x,y:o.y,rise:Number.isFinite(o.rise)?Math.max(0,Math.min(1,o.rise)):1,needBuild:o.needBuild|0,buildT:o.buildT||0,t:o.t||0,ph:0,k:0,off:o.off|0,lv:o.lv|0,gl:o.gl|0,gw:o.gw||0,afc:o.afc|0})),_rb=(s.bl||[]).map(b=>({x:b.x,y:b.y,t:b.t,rite:b.rite,lid:b.lid,armor:b.armor,lavaT:b.lavaT||0,hatchT:b.t==='lavaincubator'?petHatchTime(b.hatchT):undefined,hatchId:b.t==='lavaincubator'?(b.hatchId||0):undefined,rocket:b.rocket||0,rise:Number.isFinite(b.rise)?Math.max(0,Math.min(1,b.rise)):1,needBuild:b.needBuild|0,buildT:b.buildT||0,batT:b.batT,batMax:b.batMax,off:b.off|0,tm:0,ph:0,in:0,who:null,w:0,bk:Number.isFinite(b.bk)?b.bk:.08,sup:b.sup,pp:b.pp,junk:b.junk|0,pdir:b.pdir|0,reels:b.reels||null,roll:b.roll||null,r:b.t=='lair'?(b.r||LAIR_RDEF):0,cd:b.cd||0,kills:b.kills|0,fights:b.fights|0,lampT:b.lampT||0,lampCd:b.lampCd||0,rot:b.rot||0,sess:0,rides:b.rides|0,riders:[],afc:b.afc|0,fest:b.fest||0,pcd:b.pcd||0,lm:b.lm||0,conn:b.conn||0,psBest:b.psBest||0,evN:b.evN||0})),_rh=(s.houses||[]).map(h=>({x:h.x,y:h.y,rise:Number.isFinite(h.rise)?Math.max(0,Math.min(1,h.rise)):1,needBuild:h.needBuild|0,buildT:h.buildT||0,pairs:[],big:Math.min(2,h.big|0),afc:h.afc|0}));
   G.oils=_merge(G.oils,_ro,_ok,trollTomb.oils,trollLastRemoteKeys.oils);
   G.bl=_merge(G.bl,_rb,_bk,trollTomb.bl,trollLastRemoteKeys.bl);
   G.houses=_merge(G.houses,_rh,_hk,trollTomb.houses,trollLastRemoteKeys.houses);
@@ -10103,6 +10134,7 @@ function selectResident(person){
 }
 function tap(x,y){const w=s2w(x,y);if(mode=='spawnH')return;
  if(mode=='sel'){
+ const pet=petAt(w);if(pet&&!G.boss&&!G.arena&&!G.raid){petOpenDragon(pet);return}
  const fighter=fighterAt(w);
  if(fighter){selectResident(fighter);return}
  }
@@ -10159,7 +10191,8 @@ function card(ic,l,sub,fn,dis,cls){
  const b=document.createElement('button'),plain=sub.replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
  let cost='',res='',price='',info=plain,badges='';
  const hasOil=sub.indexOf(ID)>=0,hasWood=sub.indexOf(IW)>=0,hasLava=sub.indexOf(ILAVA)>=0;
- if(hasLava){const n=plain.match(/[0-9]+(?:[.,][0-9]+)?/);if(n){cost=n[0];res='lava';price=cost+' лавы';info=''}}
+ if(hasLava&&hasOil&&fn?.buildKey&&LAVA_CFG[fn.buildKey]){const c=LAVA_CFG[fn.buildKey];price=c.o+' нефти + '+c.l+' лавы';info='';badges='<span class="cost oil left">'+c.o+'</span><span class="cost lava">'+c.l+'</span>'}
+ else if(hasLava){const n=plain.match(/[0-9]+(?:[.,][0-9]+)?/);if(n){cost=n[0];res='lava';price=cost+' лавы';info=''}}
  else if(hasOil||hasWood){
   const nums=plain.match(/\d+/g);
   if(nums&&nums.length){
@@ -10181,7 +10214,7 @@ function card(ic,l,sub,fn,dis,cls){
  b.className='card '+(cls||'');if((fn?.buildKey&&lavaSpecial(fn.buildKey))||l==='Лавовая промышленность'||l==='Лавовые трубы'||l==='Разрез вулкана'||l==='Ракета')b.classList.add('lavaCard');
  if(fn&&fn.buildKey!=null&&mode==='house'&&ghost&&ghost.k===fn.buildKey&&((fn.buildSp==null&&ghost.sp==null)||(fn.buildSp!=null&&ghost.sp===fn.buildSp)))b.classList.add('selbuild');
  if((mode==='fence'&&l==='Стена')||(mode==='erase'&&l==='Ластик'))b.classList.add('selbuild');
- b.innerHTML='<img src="'+ic+'"><b>'+(l==='Лавовая промышленность'?'Лавовая<br>отрасль':l)+'</b><i>'+sub+'</i>'+(badges||(cost?'<span class="cost '+res+'">'+cost+'</span>':''));
+ b.innerHTML='<img src="'+ic+'"><b>'+(l==='Лавовая промышленность'?'Лавовая<br>отрасль':l==='Драконий инкубатор'?'Инкубатор':l)+'</b><i>'+sub+'</i>'+(badges||(cost?'<span class="cost '+res+'">'+cost+'</span>':''));
  b.disabled=!!dis;b._lp=0;
  b.dataset.label=l;b.dataset.info=info;b.dataset.price=price;b.title=l+(plain?' — '+plain:'');b.setAttribute('aria-label',b.title);
  b.oncontextmenu=e=>e.preventDefault();
@@ -11568,7 +11601,7 @@ function statueAura(g,p){
 function statueStab(g){
  let n=0,v=0,c=0;
  for(const b of (g&&g.bl)||[]){if(b.rise<1||b.off||b.junk)continue;if(b.t=='statue')n++;else if(b.t=='vstatue')v++;else if(b.t=='cstatue')c++}
- return Math.min(3,n)*.15+Math.min(2,v)*.2+Math.min(1,c)*.3}
+ return Math.min(3,n)*.15+Math.min(2,v)*.2+Math.min(1,c)*.3+(g?petIce(g):0)}
 function stabNet(g){
  if(!g||g.er||(g.coldT||0)>0)return 0;
  const regen=g.bl.reduce((s2,b)=>s2+(b.t=='stab'&&!b.off&&!b.junk&&!g.watch&&b.rise>=1?2:0),0)+statueStab(g);
@@ -12126,7 +12159,7 @@ const TABI=[IP,IH,ITABSM,ITABUP,ICM,ITABQ],TABN=['Поселение','Жило�
 [...$('tabs').children].forEach((b,i)=>{b.innerHTML='<img src="'+TABI[i]+'" alt="">';b.title=TABN[i];b.setAttribute('aria-label',TABN[i]);b.onclick=()=>{const same=tab===i;tab=i;[...$('tabs').children].forEach((x,j)=>x.classList.toggle('on',j==i));if(!same)sfx('tab');cancel()}});
 for(const id of ['panel','sidep','hud'])$(id).oncontextmenu=e=>e.preventDefault();
 /* ---------- сохранения ---------- */
-function save(){if(!G||G.slot<0)return;parkReleaseAll(G,false);const aliveP=G.people.filter(p=>!p.dead),pix=new Map();aliveP.forEach((p,i)=>pix.set(p,i));store.set('ve_s'+G.slot,JSON.stringify({lava:lavaRound(G.lava),lavaPipes:lavaLinks(G),lavaSeq:G.lavaSeq||0,trophies:G.trophies,boss:G.boss,dragonFires:G.dragonFires,seed:G.seed,islv:1,sandbox:G.sandbox|0,diff:G.diff||'normal',sup:G.sup,nt:G.nt||0,stt:G.stt||0,won:G.won|0,q:G.q|0,qc:G.qc|0,stB:G.stBirth|0,stD:G.stDeath|0,stBu:G.stBuilt|0,stF:G.stFest|0,cs:G.coldSeen|0,oh:G.oilHint|0,pm:G.popMs|0,pk:G.pkgLoots|0,qmet:G.qmet|0,qs:(G.qs||[]).slice(),wood:G.wood,food:G.food,oil:G.oil,stab:G.stab,ash:G.ashT||0,oils:G.oils.map(o=>({x:o.x,y:o.y,rise:o.rise,needBuild:o.needBuild|0,buildT:o.buildT||0,off:o.off|0,lv:o.lv|0,gl:o.gl|0,gw:o.gw||0,t:o.t||0,afc:o.afc|0})),bl:G.bl.filter(b=>!(G.kboom&&G.kboom.o===b)).map(b=>({x:b.x,y:b.y,t:b.t,rite:b.rite,lid:b.lid,armor:b.armor,lavaT:b.lavaT||0,rocket:b.rocket||0,rise:b.rise,needBuild:b.needBuild|0,buildT:b.buildT||0,batT:b.batT,batMax:b.batMax,off:b.off|0,bk:Number.isFinite(b.bk)?b.bk:0.08,sup:b.sup,pp:b.pp,junk:b.junk|0,pdir:b.pdir|0,reels:b.reels||null,roll:b.roll?{res:b.roll.res,amt:b.roll.amt,mult:b.roll.mult,pay:b.roll.pay,cut:b.roll.cut,label:b.roll.label}:null,r:b.t=='lair'?(b.r||LAIR_RDEF):0,cd:(b.t=='lair'||b.t=='rob'||b.t=='bell')?(b.cd||0):0,kills:(b.t=='lair'||b.t=='buggy')?(b.kills|0):0,fights:b.t=='colosseum'?(b.fights|0):0,lampT:b.t=='vstatue'?(b.lampT||0):0,lampCd:b.t=='vstatue'?(b.lampCd||0):0,rot:b.rot||0,cd:RIDE_CFG[b.t]?(b.cd||0):0,sess:RIDE_CFG[b.t]?(b.sess||0):0,rides:b.rides|0,afc:b.afc|0,fest:b.t=='tavern'?(b.fest||0):0,pcd:b.t=='tavern'?(b.pcd||0):0,lm:b.t=='lunp'?(b.lm||0):0,conn:b.t=='ps4'?(b.conn|0):0,psBest:b.t=='ps4'?(b.psBest|0):0,evN:b.t=='buggy'?(b.evN|0):0})),puddles:(G.puddles||[]).map(p=>({x:p.x,y:p.y,r:p.r,t:p.t})),pkgs:(G.pkgs||[]).map(pk=>({x:pk.x,y:pk.y,alt:pk.alt,st:pk.st,kind:pk.kind})),pkgT:G.pkgT||135,corpses:(G.corpses||[]).filter(c=>c.state!='thrown'&&c.state!='carried'&&c.state!='toss').map(c=>({x:c.x,y:c.y,c:c.c,dir:c.dir||1,t:c.t||0,blood:c.blood?{r:c.blood.r,t:c.blood.t||0}:null,prof:c.prof||'',nm:c.nm||'',uid:c.uid|0,pu:c.par?c.par.map(q=>q?{u:q.uid|0,nm:q.name||'',c:q.c|0,tr:q.tr||[],pr:q.prof||'',dead:(q.dead||!pix.has(q))?1:0,px:q.x||0,py:q.y||0}:null):null,tr:Array.isArray(c.tr)?c.tr:null,px:c.px|0,pl:c.pl|0,hx:c.hx==null?null:Math.round(c.hx),hy:c.hy==null?null:Math.round(c.hy)})),animals:(G.animals||[]).filter(a=>!a.dead).map(a=>({x:a.x,y:a.y,t:a.t,dir:a.dir|0,hunger:a.hunger??100,age:a.age||0})),avail:G.avail,paths:pathSave(),ts:Date.now(),
+function save(){if(!G||G.slot<0)return;parkReleaseAll(G,false);const aliveP=G.people.filter(p=>!p.dead),pix=new Map();aliveP.forEach((p,i)=>pix.set(p,i));store.set('ve_s'+G.slot,JSON.stringify({lava:lavaRound(G.lava),lavaPipes:lavaLinks(G),lavaSeq:G.lavaSeq||0,pets:petSave(G),petSeq:G.petSeq||0,trophies:G.trophies,boss:G.boss,dragonFires:G.dragonFires,seed:G.seed,islv:1,sandbox:G.sandbox|0,diff:G.diff||'normal',sup:G.sup,nt:G.nt||0,stt:G.stt||0,won:G.won|0,q:G.q|0,qc:G.qc|0,stB:G.stBirth|0,stD:G.stDeath|0,stBu:G.stBuilt|0,stF:G.stFest|0,cs:G.coldSeen|0,oh:G.oilHint|0,pm:G.popMs|0,pk:G.pkgLoots|0,qmet:G.qmet|0,qs:(G.qs||[]).slice(),wood:G.wood,food:G.food,oil:G.oil,stab:G.stab,ash:G.ashT||0,oils:G.oils.map(o=>({x:o.x,y:o.y,rise:o.rise,needBuild:o.needBuild|0,buildT:o.buildT||0,off:o.off|0,lv:o.lv|0,gl:o.gl|0,gw:o.gw||0,t:o.t||0,afc:o.afc|0})),bl:G.bl.filter(b=>!(G.kboom&&G.kboom.o===b)).map(b=>({x:b.x,y:b.y,t:b.t,rite:b.rite,lid:b.lid,armor:b.armor,lavaT:b.lavaT||0,hatchT:b.t==='lavaincubator'?petHatchTime(b.hatchT):undefined,hatchId:b.t==='lavaincubator'?(b.hatchId||0):undefined,rocket:b.rocket||0,rise:b.rise,needBuild:b.needBuild|0,buildT:b.buildT||0,batT:b.batT,batMax:b.batMax,off:b.off|0,bk:Number.isFinite(b.bk)?b.bk:0.08,sup:b.sup,pp:b.pp,junk:b.junk|0,pdir:b.pdir|0,reels:b.reels||null,roll:b.roll?{res:b.roll.res,amt:b.roll.amt,mult:b.roll.mult,pay:b.roll.pay,cut:b.roll.cut,label:b.roll.label}:null,r:b.t=='lair'?(b.r||LAIR_RDEF):0,cd:(b.t=='lair'||b.t=='rob'||b.t=='bell')?(b.cd||0):0,kills:(b.t=='lair'||b.t=='buggy')?(b.kills|0):0,fights:b.t=='colosseum'?(b.fights|0):0,lampT:b.t=='vstatue'?(b.lampT||0):0,lampCd:b.t=='vstatue'?(b.lampCd||0):0,rot:b.rot||0,cd:RIDE_CFG[b.t]?(b.cd||0):0,sess:RIDE_CFG[b.t]?(b.sess||0):0,rides:b.rides|0,afc:b.afc|0,fest:b.t=='tavern'?(b.fest||0):0,pcd:b.t=='tavern'?(b.pcd||0):0,lm:b.t=='lunp'?(b.lm||0):0,conn:b.t=='ps4'?(b.conn|0):0,psBest:b.t=='ps4'?(b.psBest|0):0,evN:b.t=='buggy'?(b.evN|0):0})),puddles:(G.puddles||[]).map(p=>({x:p.x,y:p.y,r:p.r,t:p.t})),pkgs:(G.pkgs||[]).map(pk=>({x:pk.x,y:pk.y,alt:pk.alt,st:pk.st,kind:pk.kind})),pkgT:G.pkgT||135,corpses:(G.corpses||[]).filter(c=>c.state!='thrown'&&c.state!='carried'&&c.state!='toss').map(c=>({x:c.x,y:c.y,c:c.c,dir:c.dir||1,t:c.t||0,blood:c.blood?{r:c.blood.r,t:c.blood.t||0}:null,prof:c.prof||'',nm:c.nm||'',uid:c.uid|0,pu:c.par?c.par.map(q=>q?{u:q.uid|0,nm:q.name||'',c:q.c|0,tr:q.tr||[],pr:q.prof||'',dead:(q.dead||!pix.has(q))?1:0,px:q.x||0,py:q.y||0}:null):null,tr:Array.isArray(c.tr)?c.tr:null,px:c.px|0,pl:c.pl|0,hx:c.hx==null?null:Math.round(c.hx),hy:c.hy==null?null:Math.round(c.hy)})),animals:(G.animals||[]).filter(a=>!a.dead).map(a=>({x:a.x,y:a.y,t:a.t,dir:a.dir|0,hunger:a.hunger??100,age:a.age||0})),avail:G.avail,paths:pathSave(),ts:Date.now(),
  kn:G.kn|0,kt:G.kt|0,people:aliveP.map(p=>({bow:p.bow,guard:p.guard,x:p.x,y:p.y,c:p.c,hu:p.hu,hn:p.hn,ax:p.ax|0,k:p===G.king?1:0,tyr:p.tyr|0,md:Math.round(p.md??70),en:Math.round(p.en??100),gr:Math.round(p.gr||0),jy:Math.round(p.jy||0),sv:Math.round(p.sv||0),sh:p.sail?1:0,ti:p.sail?p.sail.to:0,lk:(p.links||[]).filter(l=>l&&pix.has(l.p)).map(l=>[pix.get(l.p),Math.round(l.v||0)]),kn:(p.known||[]).filter(x=>typeof x=='string').slice(0,6),cr:p.crown?1:0,ch:p.champ|0,tr:(p.tr||['norm','norm','norm']).join(','),pr:p.prof||'',sd:p.seeds|0,nm:p.name||'',uid:p.uid|0,pu:p.par?p.par.map(q=>q?{u:q.uid|0,nm:q.name||'',c:q.c|0,tr:q.tr||[],pr:q.prof||'',dead:(q.dead||!pix.has(q))?1:0,px:q.x||0,py:q.y||0}:null):null,dh:p.doshik|0,px:p.profXp|0,pl:p.profLvl|0,psx:p.psXp|0,psl:p.psLvl|0,ccd:Math.max(0,Math.round((p.chemCd||0)-time)),pcd2:Math.max(0,Math.round((p.profCd||0)-time)),fcd:Math.max(0,Math.round((p.fishCd||0)-time)),gt:Math.max(0,Math.round((p.gT||0)-time)),shH:p.sleepH?[Math.round(p.sleepH.x),Math.round(p.sleepH.y)]:null,lp:p.learn&&p.learn.b?{k:p.learn.prof,x:p.learn.b.x,y:p.learn.b.y,t:Math.round(p.learn.t||0),dur:Math.round(p.learn.dur||10)}:null})),trees:G.trees.filter(t=>!t.dead).map(t=>({x:t.x,y:t.y,hp:t.hp,g:t.g})),houses:G.houses.map(h=>({x:h.x,y:h.y,big:h.big|0,rise:h.rise,needBuild:h.needBuild|0,buildT:h.buildT||0,afc:h.afc|0})),fences:fenceSave()}));}
 const info=i=>{const r=store.get('ve_s'+i);try{return r?JSON.parse(r):null}catch(e){return null}};
 
@@ -12476,7 +12509,7 @@ function startGame(slot,load,mode){closeSlotMenus();show('mainSettings',0);show(
    const need=new Set(),leg=!s.islv,ox0=mainIsl.x0,oy0=mainIsl.y0,markI=(x,y)=>{if(leg){x+=ox0;y+=oy0}for(const is of ISL)if(x>=is.x0&&x<is.x0+is.size&&y>=is.y0&&y<is.y0+is.size){need.add(is.id);break}};
    (s.people||[]).forEach(p=>markI(p.x,p.y));(s.houses||[]).forEach(h=>markI(h.x,h.y));(s.bl||[]).forEach(b=>markI(b.x,b.y));(s.oils||[]).forEach(o=>markI(o.x,o.y));(s.trees||[]).forEach(t=>markI(t.x,t.y));
    need.forEach(id=>ensureIsland(ISL[id]));
-   lavaLoad(G,s);G.trophies=s.trophies||[];G.boss=s.boss||null;G.dragonFires=s.dragonFires||[];G.sandbox=s.sandbox|0;G.diff=s.diff||'normal';G.wood=s.wood;if(s.sup)G.sup=s.sup;G.won=s.won|0;G.q=s.q==null?-1:(s.q|0);G.qc=s.qc|0;G.stBirth=s.stB|0;G.stDeath=s.stD|0;G.stBuilt=s.stBu|0;G.stFest=s.stF|0;G.coldSeen=s.cs|0;G.oilHint=s.oh|0;G.popMs=s.pm|0;G.pkgLoots=s.pk|0;G.qmet=s.qmet|0;G.qs=Array.isArray(s.qs)?s.qs.filter(n=>typeof n=='number'&&n>=0):[];G.food=s.food??3;G.oil=s.oil||0;G.stab=Number.isFinite(s.stab)?Math.max(0,Math.min(100,s.stab)):100;G.ashT=Math.max(0,Number(s.ash)||0);G.nt=Number.isFinite(s.nt)?((s.nt%270)+270)%270:0;G.stt=Number.isFinite(s.stt)?s.stt:0;(s.oils||[]).forEach(o=>{G.oils.push({x:o.x,y:o.y,rise:Number.isFinite(o.rise)?Math.max(0,Math.min(1,o.rise)):1,needBuild:o.needBuild|0,buildT:o.buildT||0,t:o.t||0,ph:0,k:0,off:o.off|0,lv:o.lv|0,gl:o.gl|0,gw:o.gw||0,afc:o.afc|0})});(s.bl||[]).forEach(b=>{G.bl.push({x:b.x,y:b.y,t:b.t,rite:b.rite,lid:b.lid,armor:b.armor,lavaT:b.lavaT||0,rocket:b.rocket||0,rise:Number.isFinite(b.rise)?Math.max(0,Math.min(1,b.rise)):1,needBuild:b.needBuild|0,buildT:b.buildT||0,batT:b.batT,batMax:b.batMax,off:b.off|0,tm:0,ph:0,in:0,who:null,w:0,bk:Number.isFinite(b.bk)?b.bk:.08,sup:b.sup,pp:b.pp,junk:b.junk|0,pdir:b.pdir|0,reels:b.reels||null,roll:b.roll||null,r:b.t=='lair'?(b.r||LAIR_RDEF):0,cd:b.cd||0,kills:b.kills|0,fights:b.fights|0,lampT:b.lampT||0,lampCd:b.lampCd||0,rot:b.rot||0,sess:0,rides:b.rides|0,riders:[],afc:b.afc|0,fest:b.fest||0,pcd:b.pcd||0,lm:b.lm||0,conn:b.conn||0,psBest:b.psBest||0,evN:b.evN||0})});G.avail=s.avail;G.kn=s.kn|0;G.kt=s.kt|0;s.people.forEach(p=>{const q=addP(p.x,p.y);q.bow=p.bow;q.guard=p.guard;q.c=p.c;q.prof=PROFS[p.pr]?p.pr:'';q.name=(typeof p.nm=='string'&&p.nm)?p.nm:q.name;q.uid=Number.isFinite(p.uid)?p.uid|0:q.uid;if(q.uid>pUid)pUid=q.uid;q._parRaw=Array.isArray(p.pu)?p.pu:null;q.seeds=p.pr=='gardener'?Math.max(0,Math.min(3,p.sd|0)):0;if(p.lp&&PROFS[p.lp.k]){const ab=G.bl.find(b=>b.t=='academy'&&Math.abs(b.x-p.lp.x)<2&&Math.abs(b.y-p.lp.y)<2);if(ab){q.learn={b:ab,prof:p.lp.k,t:Math.min(Math.max(0,p.lp.t||0),p.lp.dur||10),dur:Math.max(3,p.lp.dur||10),tx:q.x,ty:q.y};q.st='learn';q.tx=q.x;q.ty=q.y}}q.hu=p.hu??100;q.hn=p.hn??q.hn;q.ax=p.ax|0;q.md=p.md??70;q.en=Number.isFinite(p.en)?Math.max(0,Math.min(100,p.en)):100;q.gr=Number.isFinite(p.gr)?Math.max(0,Math.min(60,p.gr)):0;q.jy=Number.isFinite(p.jy)?Math.max(0,Math.min(100,p.jy)):0;q.sv=Math.max(0,p.sv||0);q.profXp=Math.max(0,p.px|0);q.profLvl=Math.max(1,Math.min(5,(p.pl|0)||1));q.psXp=Math.max(0,p.psx|0);q.psLvl=Math.max(0,Math.min(5,p.psl|0));q.chemCd=time+Math.max(0,p.ccd||0);q.profCd=time+Math.max(0,p.pcd2||0);q.fishCd=time+Math.max(0,p.fcd||0);q.gT=time+Math.max(0,p.gt||0);if(p.dh){q.doshik=1;q.st='dosheat';q.t=0;q.eatDur=10+Math.random()*15}q.crown=p.cr?1:0;q.champ=p.ch|0;if(typeof p.tr=='string'&&p.tr){const ta=p.tr.split(',').filter(k=>TRAITS[k]);q.tr=ta.length===3?ta:['norm','norm','norm']}else q.tr=['norm','norm','norm'];traitEff(q);if(p.sh&&p.ti!=null){const is=ISL[p.ti];if(is){ensureIsland(is);const lp=landPointOn(is,is.x0+is.size/2,is.y0+is.size/2);if(lp){q.x=lp[0];q.y=lp[1];q.sx=lp[0];q.sy=lp[1]}}}if(p.k){G.king=q;if(p.tyr){q.tyr=1;q.st='tyrant'}}});s.people.forEach((p,i)=>{const q=G.people[i];if(!q)return;if(Array.isArray(p.kn))q.known=p.kn.filter(x=>typeof x=='string').slice(0,6);if(Array.isArray(p.lk)){q.links=[];q.friends=[];q.rivals=[];for(const e of p.lk){if(!Array.isArray(e))continue;const j=e[0]|0,v=Math.max(-6,Math.min(6,Number(e[1])||0)),r=G.people[j];if(!r||r===q)continue;q.links.push({p:r,v});if(v>=3)q.friends.push(r);else if(v<=-3)q.rivals.push(r)}}});const uidMap=new Map();for(const q of G.people)if(q.uid)uidMap.set(q.uid,q);
+   lavaLoad(G,s);G.trophies=s.trophies||[];G.boss=s.boss||null;G.dragonFires=s.dragonFires||[];G.sandbox=s.sandbox|0;G.diff=s.diff||'normal';G.wood=s.wood;if(s.sup)G.sup=s.sup;G.won=s.won|0;G.q=s.q==null?-1:(s.q|0);G.qc=s.qc|0;G.stBirth=s.stB|0;G.stDeath=s.stD|0;G.stBuilt=s.stBu|0;G.stFest=s.stF|0;G.coldSeen=s.cs|0;G.oilHint=s.oh|0;G.popMs=s.pm|0;G.pkgLoots=s.pk|0;G.qmet=s.qmet|0;G.qs=Array.isArray(s.qs)?s.qs.filter(n=>typeof n=='number'&&n>=0):[];G.food=s.food??3;G.oil=s.oil||0;G.stab=Number.isFinite(s.stab)?Math.max(0,Math.min(100,s.stab)):100;G.ashT=Math.max(0,Number(s.ash)||0);G.nt=Number.isFinite(s.nt)?((s.nt%270)+270)%270:0;G.stt=Number.isFinite(s.stt)?s.stt:0;(s.oils||[]).forEach(o=>{G.oils.push({x:o.x,y:o.y,rise:Number.isFinite(o.rise)?Math.max(0,Math.min(1,o.rise)):1,needBuild:o.needBuild|0,buildT:o.buildT||0,t:o.t||0,ph:0,k:0,off:o.off|0,lv:o.lv|0,gl:o.gl|0,gw:o.gw||0,afc:o.afc|0})});(s.bl||[]).forEach(b=>{G.bl.push({x:b.x,y:b.y,t:b.t,rite:b.rite,lid:b.lid,armor:b.armor,lavaT:b.lavaT||0,hatchT:b.t==='lavaincubator'?petHatchTime(b.hatchT):undefined,hatchId:b.t==='lavaincubator'?(b.hatchId||0):undefined,rocket:b.rocket||0,rise:Number.isFinite(b.rise)?Math.max(0,Math.min(1,b.rise)):1,needBuild:b.needBuild|0,buildT:b.buildT||0,batT:b.batT,batMax:b.batMax,off:b.off|0,tm:0,ph:0,in:0,who:null,w:0,bk:Number.isFinite(b.bk)?b.bk:.08,sup:b.sup,pp:b.pp,junk:b.junk|0,pdir:b.pdir|0,reels:b.reels||null,roll:b.roll||null,r:b.t=='lair'?(b.r||LAIR_RDEF):0,cd:b.cd||0,kills:b.kills|0,fights:b.fights|0,lampT:b.lampT||0,lampCd:b.lampCd||0,rot:b.rot||0,sess:0,rides:b.rides|0,riders:[],afc:b.afc|0,fest:b.fest||0,pcd:b.pcd||0,lm:b.lm||0,conn:b.conn||0,psBest:b.psBest||0,evN:b.evN||0})});G.avail=s.avail;G.kn=s.kn|0;G.kt=s.kt|0;s.people.forEach(p=>{const q=addP(p.x,p.y);q.bow=p.bow;q.guard=p.guard;q.c=p.c;q.prof=PROFS[p.pr]?p.pr:'';q.name=(typeof p.nm=='string'&&p.nm)?p.nm:q.name;q.uid=Number.isFinite(p.uid)?p.uid|0:q.uid;if(q.uid>pUid)pUid=q.uid;q._parRaw=Array.isArray(p.pu)?p.pu:null;q.seeds=p.pr=='gardener'?Math.max(0,Math.min(3,p.sd|0)):0;if(p.lp&&PROFS[p.lp.k]){const ab=G.bl.find(b=>b.t=='academy'&&Math.abs(b.x-p.lp.x)<2&&Math.abs(b.y-p.lp.y)<2);if(ab){q.learn={b:ab,prof:p.lp.k,t:Math.min(Math.max(0,p.lp.t||0),p.lp.dur||10),dur:Math.max(3,p.lp.dur||10),tx:q.x,ty:q.y};q.st='learn';q.tx=q.x;q.ty=q.y}}q.hu=p.hu??100;q.hn=p.hn??q.hn;q.ax=p.ax|0;q.md=p.md??70;q.en=Number.isFinite(p.en)?Math.max(0,Math.min(100,p.en)):100;q.gr=Number.isFinite(p.gr)?Math.max(0,Math.min(60,p.gr)):0;q.jy=Number.isFinite(p.jy)?Math.max(0,Math.min(100,p.jy)):0;q.sv=Math.max(0,p.sv||0);q.profXp=Math.max(0,p.px|0);q.profLvl=Math.max(1,Math.min(5,(p.pl|0)||1));q.psXp=Math.max(0,p.psx|0);q.psLvl=Math.max(0,Math.min(5,p.psl|0));q.chemCd=time+Math.max(0,p.ccd||0);q.profCd=time+Math.max(0,p.pcd2||0);q.fishCd=time+Math.max(0,p.fcd||0);q.gT=time+Math.max(0,p.gt||0);if(p.dh){q.doshik=1;q.st='dosheat';q.t=0;q.eatDur=10+Math.random()*15}q.crown=p.cr?1:0;q.champ=p.ch|0;if(typeof p.tr=='string'&&p.tr){const ta=p.tr.split(',').filter(k=>TRAITS[k]);q.tr=ta.length===3?ta:['norm','norm','norm']}else q.tr=['norm','norm','norm'];traitEff(q);if(p.sh&&p.ti!=null){const is=ISL[p.ti];if(is){ensureIsland(is);const lp=landPointOn(is,is.x0+is.size/2,is.y0+is.size/2);if(lp){q.x=lp[0];q.y=lp[1];q.sx=lp[0];q.sy=lp[1]}}}if(p.k){G.king=q;if(p.tyr){q.tyr=1;q.st='tyrant'}}});s.people.forEach((p,i)=>{const q=G.people[i];if(!q)return;if(Array.isArray(p.kn))q.known=p.kn.filter(x=>typeof x=='string').slice(0,6);if(Array.isArray(p.lk)){q.links=[];q.friends=[];q.rivals=[];for(const e of p.lk){if(!Array.isArray(e))continue;const j=e[0]|0,v=Math.max(-6,Math.min(6,Number(e[1])||0)),r=G.people[j];if(!r||r===q)continue;q.links.push({p:r,v});if(v>=3)q.friends.push(r);else if(v<=-3)q.rivals.push(r)}}});const uidMap=new Map();for(const q of G.people)if(q.uid)uidMap.set(q.uid,q);
 const famStub=e=>{const st={uid:e.u|0,name:e.nm||'',c:e.c|0,tr:Array.isArray(e.tr)&&e.tr.length===3?e.tr.slice():['norm','norm','norm'],prof:e.pr||'',dead:1,stub:1,x:e.px||0,y:e.py||0,hu:0,md:0,en:0};traitEff(st);return st};
 for(const q of G.people){const raw=q._parRaw;delete q._parRaw;if(Array.isArray(raw))q.par=raw.map(e=>{if(!e)return null;return uidMap.get(e.u)||famStub(e)})}
 s.trees.forEach(t=>{addTree(t.x,t.y,t.g);G.trees[G.trees.length-1].hp=t.hp});s.houses.forEach(h=>{G.houses.push({x:h.x,y:h.y,rise:Number.isFinite(h.rise)?Math.max(0,Math.min(1,h.rise)):1,needBuild:h.needBuild|0,buildT:h.buildT||0,pairs:[],big:Math.min(2,h.big|0),afc:h.afc|0})});s.people.forEach((p,i)=>{const q=G.people[i];if(q&&Array.isArray(p.shH)){const h=G.houses.find(h=>Math.abs(h.x-p.shH[0])<2&&Math.abs(h.y-p.shH[1])<2);if(h)q.sleepH=h}});(s.puddles||[]).forEach(p=>G.puddles.push({x:p.x,y:p.y,r:p.r||6,t:p.t||0,wp:0,by:null}));(s.corpses||[]).forEach(c=>G.corpses.push({x:c.x,y:c.y,c:c.c||0,dir:c.dir||1,t:c.t||0,state:c.blood?'blood':'ground',by:null,blood:c.blood?{x:c.x,y:c.y+1,r:c.blood.r||10,t:c.blood.t||0,wp:0,blood:1}:null,z:0,sx:0,sy:0,jt:0,jT:1,uid:c.uid|0,_parRaw:Array.isArray(c.pu)?c.pu:null,prof:c.prof||'',nm:c.nm||'',tr:Array.isArray(c.tr)?c.tr:null,px:c.px|0,pl:c.pl|0,hx:c.hx,hy:c.hy,home:null}));for(const c of G.corpses){const raw=c._parRaw;delete c._parRaw;if(Array.isArray(raw))c.par=raw.map(e=>{if(!e)return null;return uidMap.get(e.u)||famStub(e)})}G.pkgs=(s.pkgs||[]).filter(pk=>pk&&typeof pk.x=='number'&&pk.st).map(pk=>({x:pk.x,y:pk.y,alt:pk.alt||0,t:Math.max(0,(240-(pk.alt||0))/38),st:(pk.alt||0)<=0?'land':'fall',kind:pk.kind=='first'?'first':'reg',ph:Math.random()*6.28}));G.pkgT=Math.max(0,Number(s.pkgT)||135);pathLoad(s.paths);fenceLoad(s.fences);G.animals=[];(s.animals||[]).forEach(a=>{if(!a||typeof a.x!='number'||typeof a.y!='number')return;G.animals.push({x:a.x,y:a.y,t:a.t||'chick',dir:(a.dir|0)||1,fr:0,wt:1+Math.random()*2,tx:a.x,ty:a.y,hunger:Number.isFinite(a.hunger)?a.hunger:100,age:a.age||0,cd:0,pet:0,bark:0,pcd:Math.random()*8,eat:0,bcd:2+Math.random()*4,owner:null,id:Math.random()*9,mvg:0,dead:0})});
@@ -13159,13 +13192,14 @@ let last=null,cv0=-1,cp0=-1,cf0=-1,co0=-1,cs0=-1,cb0=-1,chc=-1,fpsN=0,fpsT=0;
 function loop(now){
  now=(typeof now==='number'&&isFinite(now))?now:performance.now();
  if(LORE.run){last=now;try{loreFrame(now)}catch(e){console.error('Lore scene',e);loreFinish(false)}requestAnimationFrame(loop);return}
+ if(PET.hatch){last=now;try{petHatchFrame(now)}catch(e){console.error('Dragon hatch',e);petFinishHatch()}requestAnimationFrame(loop);return}
  const prev=last;last=now;
  let dt=prev==null?0:(now-prev)/1000;
  if(!isFinite(dt)||dt<0)dt=0;dt=Math.min(.05,dt);time+=dt;
  if(!fpsT)fpsT=now;fpsN++;if(now-fpsT>=500){const fv=Math.round(fpsN*1000/Math.max(1,now-fpsT));fpsN=0;fpsT=now;const fe=$('fps');if(fe){fe.textContent=fv+' FPS';fe.style.color=fv>=50?'#bfe9c8':fv>=30?'#ffe08a':'#ff8a7a'}}
  try{
  if(CAS.on)casFrame(dt);
- if(!paused){if(qBusy||qListOpen){G.msh=Math.max(0,(G.msh||0)-dt*1.6)}else{update(dt);ambient(dt);qTick()}}radialPressTick(dt);pcKeyTick(dt);trollTick(dt);pirateAmbientTick(dt);audioTick();plerTick();qHudTick();
+ if(!paused){if(qBusy||qListOpen){G.msh=Math.max(0,(G.msh||0)-dt*1.6)}else{update(dt);ambient(dt);qTick()}}radialPressTick(dt);pcKeyTick(dt);trollTick(dt);pirateAmbientTick(dt);audioTick();plerTick();qHudTick();petUiTick(dt);
  const qHold=!!(qBusy||qListOpen);
  if(scr!='game'){cam.x=C+Math.cos(time*.07)*130;cam.y=C+Math.sin(time*.07)*110;cam.z=Math.max(1.6,VW/300)}
  else{const lvNow=lavaFormat(G.lava);if($('vlava').textContent!==lvNow)$('vlava').textContent=lvNow;if(G.wood!=cv0){cv0=G.wood;$('vw').textContent=cv0;if(mode=='house'||mode=='spawn'||tab==0)rp()}const aliveN=G.people.reduce((n,p)=>n+(p.dead?0:1),0);if(aliveN!=cp0){cp0=aliveN;$('vp').textContent=aliveN;popMilestoneTick(aliveN)}if(G.food!=cf0){cf0=G.food;$('vf').textContent=cf0}if(G.oil!=co0){co0=G.oil;$('vo').textContent=fmtO(co0);rp()}
@@ -13665,12 +13699,13 @@ function bossDraw(d){
 }
 
 /* ---------- Лавовая промышленность ---------- */
-const LAVA_TYPES=['lavalab','lavarig','lavabunker'];
+const LAVA_TYPES=['lavalab','lavarig','lavabunker','lavaincubator'];
 const LAVA_EXTRA=['volcanostatue','launchpad','rocket'];
 const LAVA_CFG={
  lavalab:{n:'Лавовая лаборатория',d:'На склоне вулкана. Источник питания лавовых труб.',o:120,bb:[-12,-24,24,28]},
  lavarig:{n:'Лавовый добытчик',d:'Требуется лаборатория и непрерывная цепь труб. 0.10 лавы за 20 секунд.',o:80,bb:[-9,-18,18,22]},
  lavabunker:{n:'Лавовый бункер',d:'С подключением защищает лавовые здания в радиусе 62. Рассчитан на 3 извержения.',o:180,bb:[-12,-15,24,19]},
+ lavaincubator:{n:'Драконий инкубатор',d:'Только на вулкане. Подключи трубы и согревай яйцо 3 минуты.',o:200,l:5,bb:[-14,-28,28,32]},
  volcanostatue:{n:'Статуя вулкана',d:'Нажми на статую, чтобы выпустить огненные частицы.',l:4,bb:[-16,-28,32,32]},
  launchpad:{n:'Взлётная площадка',d:'На обычной земле. Для установки ракеты.',l:3,bb:[-16,-8,32,14]},
  rocket:{n:'Ракета',d:'Установи на свободную взлётную площадку.',l:10,bb:[-13,-44,26,48]}
@@ -13722,7 +13757,7 @@ function lavaPlace(k,x,y){
  if(k==='rocket'){b=lavaPadAt(g,x,y);b.rocket=1}
  else{b={x:Math.round(x),y:Math.round(y),t:k,rise:1,off:0,tm:0,ph:0,lid:lavaIndustry(k)?lavaNodeId(g):undefined,armor:k==='lavabunker'?3:undefined};g.bl.push(b);g.stBuilt=(g.stBuilt||0)+1}
  sfx('build',b.x,b.y);puff(b.x,b.y-8,12,'#ffb25b');g.buildScan=0;
- toast(c.n+' · построено'+(k==='lavarig'||k==='lavabunker'?' — подключи трубы':''));save();rp();return true
+ toast(c.n+' · построено'+(k==='lavarig'||k==='lavabunker'||k==='lavaincubator'?' — подключи трубы':''));save();rp();return true
 }
 function lavaPipePrice(a,b){return Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/12)*LAVA_PIPE_RATE)}
 function lavaPipeToggle(a,b){
@@ -13735,14 +13770,15 @@ function lavaPipeToggle(a,b){
  }
  save();return true
 }
-function lavaTick(g,dt){
+function lavaIndustryTick(g,dt){
  lavaPrune(g);
  const nodes=lavaNodes(g);
  const power=lavaPower(g);
+ petIncTick(g,dt,nodes,power);
  for(const b of nodes){
   if(b.t!=='lavarig'||!power.has(b.lid)||g.er||g.rip)continue;
   if(Math.random()<dt*12)PA.push({x:b.x+(Math.random()-.5)*8,y:b.y-12,vx:(Math.random()-.5)*19,vy:-13-Math.random()*19,l:.6,m:.6,c:Math.random()<.5?'#ff8b21':'#ffce65',s:2,k:0,g:25});
-  b.lavaT=(b.lavaT||0)+dt;
+  b.lavaT=(b.lavaT||0)+dt*(1+petFire(g));
   if(b.lavaT>=20){b.lavaT-=20;lavaAdd(g,.1);puff(b.x,b.y-8,5,'#ff8e31')}
  }
  for(const b of g.bl){if(b.t==='volcanostatue'&&b.lavaFx>0){b.lavaFx=Math.max(0,b.lavaFx-dt);if(Math.random()<dt*24)PA.push({x:b.x+(Math.random()-.5)*7,y:b.y-24,vx:(Math.random()-.5)*34,vy:-26-Math.random()*44,l:.85,m:.85,c:Math.random()<.5?'#ffb02e':'#ff5618',s:2,k:0,g:73})}}
@@ -13761,6 +13797,7 @@ function lavaErupt(g){
 }
 function lavaCleanupReward(g,p){if(p&&Math.random()<.15){lavaAdd(g,.10);toast('Уборщик нашёл 0.10 лавы!');puff(p.x,p.y-4,9,'#ff842e');save()}}
 function lavaSprite(c,o){
+ if(o.t==='lavaincubator'){petIncSprite(c,o);return}
  const x=Math.round(o.x),y=Math.round(o.y),t=o.t;
  const r=(dx,dy,w,h,col)=>{c.fillStyle=col;c.fillRect(x+dx,y+dy,w,h)};
  const poly=(a,col)=>{c.fillStyle=col;c.beginPath();a.forEach(([dx,dy],i)=>i?c.lineTo(x+dx,y+dy):c.moveTo(x+dx,y+dy));c.closePath();c.fill()};
@@ -13811,7 +13848,7 @@ function lavaMapOpen(from=null){
  const list=document.createElement('div');list.className='lavaNodes';
  const select=b=>{if(!from||b===from){lavaMapOpen(b===from?null:b);return}if(lavaPipeToggle(from,b)!==false)lavaMapOpen(null);else{note.textContent='Не хватает нефти. Нужно '+lavaPipePrice(from,b)+' нефти.'}};
  for(const [i,b] of nodes.entries()){const btn=document.createElement('button');const connected=from&&lavaLinks(G).some(p=>(p.a===from.lid&&p.b===b.lid)||(p.a===b.lid&&p.b===from.lid));
- btn.className='lavaNode'+(from===b?' active':'');btn.innerHTML='<img src="'+ICO[b.t]+'"><span><strong>'+ (i+1)+'. '+LAVA_CFG[b.t].n+'</strong><small>'+(b.t==='lavalab'?'Источник':powered.has(b.lid)?'Подключено':'Нет питания')+(b.t==='lavabunker'?' · '+(b.armor??3)+'/3':'')+'</small></span><b>'+(from&&from!==b?(connected?'− труба':lavaPipePrice(from,b)+' нефти'):from===b?'✓':'›')+'</b>';
+ btn.className='lavaNode'+(from===b?' active':'');btn.innerHTML='<img src="'+ICO[b.t]+'"><span><strong>'+ (i+1)+'. '+LAVA_CFG[b.t].n+'</strong><small>'+(b.t==='lavalab'?'Источник':powered.has(b.lid)?'Подключено':'Нет питания')+(b.t==='lavabunker'?' · '+(b.armor??3)+'/3':b.t==='lavaincubator'?' · '+(b.hatchId?'Вылупился':Math.floor(100*petHatchTime(b.hatchT)/PET_TIME)+'%'):'')+'</small></span><b>'+(from&&from!==b?(connected?'− труба':lavaPipePrice(from,b)+' нефти'):from===b?'✓':'›')+'</b>';
  btn.onclick=()=>select(b);list.append(btn)}
  panel.append(list);cv.onclick=e=>{const rect=cv.getBoundingClientRect(),x=(e.clientX-rect.left)*430/rect.width,y=(e.clientY-rect.top)*260/rect.height;let best=null,dd=25;for(const b of nodes){const a=pos(b),d=Math.hypot(a[0]-x,a[1]-8-y);if(d<dd){best=b;dd=d}}if(best)select(best)};
  const foot=document.createElement('footer');foot.textContent='Нефть: '+fmtO(G.oil)+'  ·  Лава: '+lavaFormat(G.lava)+'  ·  '+LAVA_PIPE_RATE+' нефти / 12 ед. трубы';panel.append(foot);
@@ -13821,7 +13858,7 @@ function lavaStatueFx(b){b.lavaFx=4;sfx('erupt',b.x,b.y);toast('Мини-изв�
 function lavaTeaser(){
  const el=$('lavaMars');if(!el.open)el.showModal();sfx('fanfare')
 }
-function lavaPriceMarkup(k){const c=LAVA_CFG[k];return c.l?'<img src="'+ILAVA+'">'+c.l.toFixed(c.l%1?1:0):'<img src="'+ID+'">'+c.o}
+function lavaPriceMarkup(k){const c=LAVA_CFG[k];return [c.o?'<img src="'+ID+'">'+c.o:'',c.l?'<img src="'+ILAVA+'">'+c.l.toFixed(c.l%1?1:0):''].filter(Boolean).join(' + ')}
 function lavaCards(){
  for(const k of LAVA_TYPES)card(ICO[k],LAVA_CFG[k].n,lavaPriceMarkup(k),bdk(k),0,'wide');
  card(ILAVAPIPE,'Лавовые трубы','соединить здания',()=>lavaMapOpen(),0,'wide lavaCard');
@@ -13830,6 +13867,7 @@ function lavaCards(){
 function lavaSelectedCards(b){
  card(IK,'Оставить','',cancel,0,'ok');
  if(lavaIndustry(b.t)){card(ICO.lavalab,'Разрез вулкана','Трубы и питание',()=>lavaMapOpen(b),0,'wide');
+  if(b.t==='lavaincubator')card(ICO.lavaincubator,b.hatchId?'Дракончик':'Яйцо','',()=>petOpenIncubator(b),0,'wide lavaCard');
   if(b.t==='lavabunker')card(ICO.lavabunker,'Прочность '+(b.armor??3)+'/3','Защита 62',()=>lavaMapOpen(b),0,'wide');
   card(ILAVAPIPE,b.off?'Включить':'Выключить','',()=>{b.off=b.off?0:1;save();rp()},0,'wide');
  }else if(b.t==='volcanostatue')card(ICO.volcanostatue,'Извергнуть','',()=>lavaStatueFx(b),0,'ok');
@@ -13837,6 +13875,7 @@ function lavaSelectedCards(b){
  card(IX,'Удалить','без возврата',()=>rem(0),0,'no');
 }
 function lavaSelectedSide(b){
+ if(b.t==='lavaincubator')sbtn(ICO.lavaincubator,()=>petOpenIncubator(b),'ok',0,'Яйцо / дракончик');
  if(lavaIndustry(b.t))sbtn(ICO.lavalab,()=>lavaMapOpen(b),'ok',0,'Разрез вулкана и трубы');
  else if(b.t==='volcanostatue')sbtn(ICO.volcanostatue,()=>lavaStatueFx(b),'ok',0,'Извержение статуи');
  else if(b.t==='launchpad')sbtn(ICO.rocket,b.rocket?lavaTeaser:()=>buildStart('rocket'),'ok',0,b.rocket?'Взлёт':'Установить ракету');
@@ -13847,13 +13886,129 @@ function lavaRemove(b){
  else{const i=G.bl.indexOf(b);if(i>=0)G.bl.splice(i,1);lavaPrune(G);puff(b.x,b.y-6,9,'#92837d')}
  sfx('crumble',b.x,b.y);save();cancel()
 }
-function lavaLoad(g,s){g.lava=lavaRound(s.lava);g.lavaPipes=Array.isArray(s.lavaPipes)?s.lavaPipes.filter(p=>p&&Number.isInteger(p.a)&&Number.isInteger(p.b)).map(p=>({a:p.a,b:p.b})):[];g.lavaSeq=Math.max(0,s.lavaSeq|0)}
+function lavaLoad(g,s){g.lava=lavaRound(s.lava);g.lavaPipes=Array.isArray(s.lavaPipes)?s.lavaPipes.filter(p=>p&&Number.isInteger(p.a)&&Number.isInteger(p.b)).map(p=>({a:p.a,b:p.b})):[];g.lavaSeq=Math.max(0,s.lavaSeq|0);petLoad(g,s)}
 function lavaInit(){
  for(const [k,c] of Object.entries(LAVA_CFG)){BB[k]=c.bb;COST[k]={o:c.o||0,w:0,l:c.l||0};BUILD_INFO[k]={n:c.n,d:c.d};ICO[k]=icon(ctx=>lavaSprite(ctx,{t:k,x:25,y:49,armor:3}),50,56)}
  $('ilava').src=ILAVA; $('lavaMars').querySelector('button').onclick=()=>$('lavaMars').close()
 }
 const ILAVA=icon(c=>{c.imageSmoothingEnabled=false;c.drawImage(S.drop,0,0,18,18);const im=c.getImageData(0,0,18,18),d=im.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const v=Math.max(d[i],d[i+1],d[i+2])/255;d[i]=Math.round(42+213*v);d[i+1]=Math.round(15+144*v);d[i+2]=Math.round(8+42*v)}c.putImageData(im,0,0)},18,18);
 const ILAVAPIPE=icon(c=>{c.lineWidth=8;c.strokeStyle='#3c2c32';c.beginPath();c.moveTo(4,26);c.lineTo(4,10);c.lineTo(24,10);c.lineTo(24,3);c.stroke();c.lineWidth=5;c.strokeStyle='#f0782e';c.stroke();c.lineWidth=1;c.strokeStyle='#ffdb95';c.stroke()},30,30);
+/* Dragon nursery — persistent pets, power-dependent incubation and pixel sprites. */
+const PET_TIME=180;
+const PET_KINDS=[
+ {id:'fire',label:'Огненный',name:'Искорка',chance:50,body:'#f87942',shade:'#b84d38',light:'#ffb45d',wing:'#e4544a',belly:'#ffe4a0',glow:'#ffac53',ability:'Ускоряет лавовые добытчики на 20%.'},
+ {id:'ice',label:'Ледяной',name:'Снежок',chance:30,body:'#8cdeed',shade:'#4385b2',light:'#dcfaff',wing:'#72b9ed',belly:'#effffd',glow:'#9bedff',ability:'Восстанавливает 0,2% стабильности в секунду.'},
+ {id:'electric',label:'Электрический',name:'Вольтик',chance:15,body:'#bd9cf6',shade:'#7952bd',light:'#e6d5ff',wing:'#f6ce5e',belly:'#fff4b8',glow:'#ffe36c',ability:'Ускоряет нефтяные добытчики на 15%.'},
+ {id:'gold',label:'Золотой',name:'Солнышко',chance:4,body:'#ffce57',shade:'#bf862f',light:'#fff09c',wing:'#ef9f33',belly:'#fff6c8',glow:'#fff0a0',ability:'Каждые 60 секунд находит случайные ресурсы.'},
+ {id:'ghost',label:'Призрачный',name:'Дымок',chance:1,body:'#9abedb',shade:'#656d99',light:'#d7fff8',wing:'#a5aadf',belly:'#c9f9e9',glow:'#acfff0',ability:'Спасает до 3 жителей от стихийных бедствий в минуту.'}
+];
+const PET={panel:null,hatch:null,control:null,uiT:0};
+const petClamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(+v)?+v:a));
+const petHatchTime=v=>petClamp(v,0,PET_TIME);
+const petKind=p=>PET_KINDS.find(k=>k.id===p.type)||PET_KINDS[0];
+function petPickType(r=Math.random()){let n=petClamp(r,0,.999999)*100;for(const k of PET_KINDS){n-=k.chance;if(n<0)return k}return PET_KINDS.at(-1)}
+function petList(g){return g.pets||(g.pets=[])}
+function petRecord(g,p){const k=petKind(p);return {id:p.id|0,type:k.id,name:String(p.name||k.name).trim().slice(0,22)||k.name,x:petClamp(p.x,C-310,C+310),y:petClamp(p.y,C-310,C+310),home:p.home|0,hunger:petClamp(p.hunger??100,0,100),bond:petClamp(p.bond??0,0,100),reward:petClamp(p.reward,0,60),guard:petClamp(p.guard??3,0,3),guardT:petClamp(p.guardT,0,60)}}
+function petSave(g){return petList(g).map(p=>petRecord(g,p))}
+function petLoad(g,s){const ids=new Set();g.pets=[];for(const raw of Array.isArray(s.pets)?s.pets:[]){if(!raw||!(raw.id>0)||ids.has(raw.id|0))continue;const p=petRecord(g,raw);ids.add(p.id);g.pets.push(p)}g.petSeq=Math.max(0,s.petSeq|0,...ids)}
+function petHome(g,p){return g.bl.find(b=>b.t==='lavaincubator'&&b.lid===p.home)}
+function petLun(g,p){let near=null,d=Infinity;for(const b of g.bl){if(!['lun','lunp'].includes(b.t)||b.rise<1||b.junk)continue;const a=Math.hypot(b.x-p.x,b.y-p.y);if(a<d){d=a;near=b}}return near}
+function petBonus(g,kind,each,max){let n=0;for(const p of petList(g))if(p.type===kind&&p.hunger>20)n++;return Math.min(max,n*each)}
+const petIce=g=>petBonus(g,'ice',.2,.6),petElec=g=>petBonus(g,'electric',.15,.45),petFire=g=>petBonus(g,'fire',.2,.6);
+function petGuard(g,v){const p=petList(g).find(p=>p.type==='ghost'&&p.hunger>20&&p.guard>=1);if(!p)return false;p.guard--;p.happy=2;puff(v.x,v.y-5,10,'#b7fff0');puff(p.x,p.y-8,6,'#a7ddeb');sfx('ding');return true}
+function petIncTick(g,dt,nodes,power){for(const b of nodes){if(b.t!=='lavaincubator')continue;b._petPowered=power.has(b.lid)&&!g.er&&!g.rip;if(!b._petPowered||b.hatchId)continue;b.hatchT=petHatchTime((b.hatchT||0)+dt);if(Math.random()<dt*4&&b.hatchT>0)PA.push({x:b.x+(Math.random()-.5)*12,y:b.y-18,vx:(Math.random()-.5)*8,vy:-12-Math.random()*12,l:.65,m:.65,c:'#ffd78a',s:1,k:0,g:0})}}
+function petBound(x,y){const r=Math.hypot(x-C,y-C);return r>305?{x:C+(x-C)*305/r,y:C+(y-C)*305/r}:{x,y}}
+function petLanding(x,y){for(let i=0;i<32;i++){const a=i*2.399963,r=12+4*i,xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r;if(walk(xx,yy)&&Math.hypot(xx-C,yy-C)<305)return {x:xx,y:yy}}return petBound(x,y)}
+function petNew(g,b,k){let q=petLanding(b.x,b.y);g.petSeq=g.petSeq||0;const p={id:++g.petSeq,type:k.id,name:k.name,x:q.x,y:q.y,home:b.lid,hunger:100,bond:10,reward:0,guard:3,guardT:0,alt:0,anim:0,happy:3,dir:1,wait:2};petList(g).push(p);b.hatchId=p.id;b.hatchT=PET_TIME;return p}
+function petTarget(g,p,night){const lu=petLun(g,p),home=petHome(g,p);let x=home?.x??C+100,y=home?.y??C;
+ if(lu&&(night||Math.random()<.30)){x=lu.x+(p.id%2?18:-18);y=lu.y+8;p.visiting=true}
+ else{p.visiting=false;const residents=g.people||[];if(!night&&residents.length&&Math.random()<.28){const v=residents[(Math.random()*residents.length)|0];if(!v.dead&&!v.hid&&Math.hypot(v.x-C,v.y-C)<280){x=v.x+10;y=v.y+6;p.visiting=true}}else if(!night){const a=Math.random()*Math.PI*2,r=35+Math.random()*105;x+=Math.cos(a)*r;y+=Math.sin(a)*r}}
+ p.target=petLanding(x,y);p.wait=0;p.sleep=false;
+}
+function petTick(g,dt){if(g.slot<0||g.rip)return;const night=nightFactor()>.5;
+ for(const p of petList(g)){const k=petKind(p);p.anim=(p.anim||0)+dt;p.happy=Math.max(0,(p.happy||0)-dt);p.hunger=Math.max(0,p.hunger-dt*.055);
+ if(p.type==='ghost'){p.guardT=(p.guardT||0)+dt;if(p.guardT>=60){p.guardT-=60;p.guard=3}}
+ if(p.type==='gold'&&p.hunger>20){p.reward=(p.reward||0)+dt;if(p.reward>=60){p.reward-=60;const n=Math.random();if(n<.4){g.wood+=15;toast(p.name+' нашёл 15 досок!')}else if(n<.8){g.food+=10;toast(p.name+' нашёл 10 еды!')}else{g.oil=fmtO(g.oil+5);toast(p.name+' нашёл 5 нефти!')}p.happy=2;puff(p.x,p.y-6,9,k.glow)}}
+ const ctrl=PET.control?.p===p?PET.control:null;
+ if(ctrl){const m=ctrl.keys;let dx=(m.has('right')?1:0)-(m.has('left')?1:0),dy=(m.has('down')?1:0)-(m.has('up')?1:0),len=Math.hypot(dx,dy);p.target=null;p.sleep=false;p.moving=len>0;if(len){const speed=ctrl.fly?54:24,q=petBound(p.x+dx/len*speed*dt,p.y+dy/len*speed*dt);if(ctrl.fly||walk(q.x,q.y)){p.x=q.x;p.y=q.y}if(dx)p.dir=Math.sign(dx)}p.alt=(p.alt||0)+((ctrl.fly?22:0)-(p.alt||0))*Math.min(1,dt*6);continue}
+ if(p._night!==night){if(p._night!==undefined&&petLun(g,p)){p.happy=2;p.hop=1;p.target=null;p.wait=0;p.sleep=false}p._night=night}
+ p.hop=Math.max(0,(p.hop||0)-dt);
+ if(p.target){let dx=p.target.x-p.x,dy=p.target.y-p.y,d=Math.hypot(dx,dy);if(d<2){p.x=p.target.x;p.y=p.target.y;p.target=null;p.wait=night?18+Math.random()*16:3+Math.random()*7;p.sleep=night;p.happy=p.visiting?1.6:p.happy}else{const step=Math.min(d,35*dt);p.x+=dx/d*step;p.y+=dy/d*step;if(Math.abs(dx)>.15)p.dir=Math.sign(dx)}}
+ else{p.wait=(p.wait||0)-dt;if(p.wait<=0)petTarget(g,p,night)}
+ p.moving=!!p.target;const altitude=p.moving?20:walk(p.x,p.y)?0:12;p.alt=(p.alt||0)+(altitude-(p.alt||0))*Math.min(1,dt*4);
+ }
+}
+function petEgg(c,crack=0,color='#ffe3ac'){const f=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};f(-3,-13,6,2,'#633f42');f(-5,-11,10,3,'#633f42');f(-7,-8,14,9,'#633f42');f(-5,1,10,3,'#633f42');f(-4,-10,8,2,color);f(-6,-8,12,9,color);f(-4,1,8,2,'#d7a97b');f(-4,-8,3,5,'#fff8df');f(2,-5,2,2,'#dda675');f(-2,0,2,2,'#e1a36f');if(crack){f(-1,-12,1,4,'#805b59');f(-3,-8,3,1,'#805b59');f(-3,-7,1,3,'#805b59');if(crack>.5){f(-2,-5,5,1,'#805b59');f(2,-4,1,3,'#805b59');f(1,-1,3,1,'#805b59')}}}
+function petIncSprite(c,b){c.save();c.translate(Math.round(b.x),Math.round(b.y));const f=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ f(-14,-3,28,5,'#352934');f(-12,-7,24,7,'#70535c');f(-12,-8,24,4,'#e6e9e9');f(-12,-12,24,3,'#f47734');f(-11,-20,22,10,'#422832');f(-9,-25,18,6,'#422832');f(-6,-27,12,2,'#422832');
+ f(-10,-19,20,8,'#6c4a4b');f(-8,-24,16,5,'#97685f');f(-5,-26,10,2,'#ffb366');f(-9,-22,2,9,'#fff2cb');f(7,-21,2,8,'#d49a74');f(-7,-23,14,2,'#f8cb9b');
+ if(!b.hatchId){c.save();c.translate(0,-12);c.scale(.7,.7);petEgg(c,Math.max(0,(petHatchTime(b.hatchT)/PET_TIME-.73)*4));c.restore()}
+ else{f(-4,-15,8,2,'#4e353f');f(-2,-17,4,2,'#fcaf65')}
+ f(-14,-9,4,7,'#e6e8df');f(10,-9,4,7,'#e6e8df');f(-13,-7,2,2,b._petPowered?'#9afaad':'#d28461');f(11,-7,2,2,'#f1a05b');f(-10,-1,4,3,'#8a6c68');f(6,-1,4,3,'#8a6c68');
+ if(b.hatchT>0&&!b.hatchId){f(-9,-5,18,2,'#53343c');f(-9,-5,Math.round(18*b.hatchT/PET_TIME),2,'#f9d488')}c.restore()
+}
+function petSprite(c,p,x=0,y=0,scale=1){const k=petKind(p),a=p.anim||0,sleep=p.sleep&&!p.moving,flap=p.alt>4||p.moving,bob=flap?Math.round(Math.sin(a*7)*1.5):p.hop>0?Math.round(Math.abs(Math.sin(p.hop*10))*4):0;const ink='#473346';c.save();c.translate(Math.round(x),Math.round(y-bob));c.scale(scale*(p.dir<0?-1:1),scale);if(k.id==='ghost')c.globalAlpha*=.85;
+ const f=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ // Pixel clusters: curled tail, little feet, rounded body, articulated wing, horns and oversized head.
+ if(sleep){f(-9,-5,14,7,ink);f(-7,-7,11,8,k.shade);f(-6,-8,10,7,k.body);f(-10,-3,4,4,k.light);f(1,-8,8,8,ink);f(2,-7,7,6,k.body);f(5,-5,4,2,k.belly);f(4,-5,3,1,ink);f(3,-9,2,2,k.light);f(-4,-6,5,3,k.wing);f(7,-2,2,1,k.shade);c.restore();return}
+ const w=flap?Math.round(Math.sin(a*16)*3):0;
+ f(-12,-5,7,3,ink);f(-13,-8,3,5,ink);f(-12,-7,3,3,k.light);f(-10,-4,5,2,k.body);
+ f(-7,-8,12,10,ink);f(-6,-9,10,10,k.shade);f(-5,-9,10,8,k.body);f(1,-5,4,5,k.belly);
+ f(-6,0,4,3,ink);f(1,0,4,3,ink);f(-5,0,3,2,k.light);f(2,0,2,2,k.light);
+ f(-8,-12-w,2,7+w,ink);f(-11,-14-w,3,6+w,ink);f(-10,-13-w,2,5+w,k.wing);f(-8,-11-w,4,5+w,k.wing);f(-7,-9-w,3,3,k.light);f(-9,-12-w,1,4,k.shade);
+ f(-1,-16,10,3,ink);f(-3,-13,15,8,ink);f(1,-5,10,2,ink);f(9,-9,4,4,ink);f(-2,-13,13,7,k.body);f(0,-15,8,3,k.light);f(2,-7,9,3,k.belly);f(10,-8,2,2,k.belly);
+ f(-1,-19,3,4,ink);f(0,-18,2,3,k.light);f(6,-18,3,4,ink);f(7,-17,1,3,k.light);
+ f(-4,-12,3,4,k.shade);f(-4,-12,2,2,k.light);
+ const blink=(a%4.6)>4.39;
+ if(blink)f(5,-11,4,1,ink);else{f(5,-13,4,5,'#2d273b');f(5,-13,2,2,'#ffffff');f(7,-10,1,1,k.glow)}
+ f(2,-8,2,1,'#f3939f');f(11,-8,1,1,ink);f(8,-5,2,1,k.shade);
+ if(k.id==='electric'){f(-14,-10,3,2,'#ffe97b');f(-15,-8,3,1,'#ffe97b')}if(k.id==='gold'){f(2,-20,1,3,'#fff8b6');f(1,-19,3,1,'#fff8b6')}if(k.id==='ice'){f(-10,-14-w,1,2,'#e0ffff');f(0,-19,1,1,'#fff')}
+ if(sleep){f(0,-7,3,1,k.shade)}
+ c.restore()
+}
+function petHeart(c,x,y,col='#ff95ab'){c.fillStyle=col;for(const [dx,dy,w] of [[-3,-2,3],[1,-2,3],[-4,-1,9],[-3,0,7],[-2,1,5],[-1,2,3],[0,3,1]])c.fillRect(Math.round(x+dx),Math.round(y+dy),w,1)}
+function drawPetsWorld(c,g){for(const p of petList(g)){const h=p.alt||0,a=p.anim||0;c.save();c.globalAlpha=.22;c.fillStyle='#24232c';c.beginPath();c.ellipse(p.x,p.y+1,9,3,0,0,Math.PI*2);c.fill();c.restore();petSprite(c,p,p.x,p.y-h,.84);if(p.happy>0){petHeart(c,p.x+Math.sin(a*6)*4,p.y-h-22-(2-Math.min(2,p.happy))*4)}else if(p.sleep&&!p.moving){c.fillStyle='#d5efff';c.font='6px monospace';c.fillText('z',p.x+8,p.y-h-12-Math.sin(a*2)*2)}if(p.type==='ghost'||p.type==='gold'){c.fillStyle=petKind(p).glow;c.globalAlpha=.8;c.fillRect(Math.round(p.x+Math.cos(a*2)*13),Math.round(p.y-h-8+Math.sin(a*3)*8),1,2);c.globalAlpha=1}}}
+function petAt(w){return petList(G).slice().reverse().find(p=>Math.hypot(w.x-p.x,w.y-(p.y-(p.alt||0)-7))<Math.max(10,15/cam.z))}
+function petDrawPortrait(p,b){const cv=$('petPortrait'),c=cv.getContext('2d');cv.width=160;cv.height=100;c.imageSmoothingEnabled=false;c.clearRect(0,0,160,100);const a=time*2,gl=c.createRadialGradient(80,54,4,80,54,60);gl.addColorStop(0,p?petKind(p).glow+'55':'#f6b55f55');gl.addColorStop(1,'#241f2b00');c.fillStyle=gl;c.fillRect(0,0,160,100);for(let i=0;i<12;i++){const x=80+Math.cos(i*2.4+a*.22)*(30+i*1.6),y=48+Math.sin(i*1.9+a*.6)*34;c.fillStyle=i%2?'#f4d8ac':'#ffffff';c.fillRect(x|0,y|0,2,2)}if(p){petSprite(c,{...p,anim:a,dir:1,alt:5,sleep:false},80,78,3);if(p.happy>0)petHeart(c,114,24)}else{c.save();c.translate(80,69);c.scale(4,4);petEgg(c,Math.max(0,(petHatchTime(b.hatchT)/PET_TIME-.73)*4));c.restore()}}
+function petPanelRefresh(){const q=PET.panel;if(!q)return;const isPet=!!q.p,b=q.b,p=q.p;if(q.g!==G||(p&&!petList(G).includes(p))||(b&&!G.bl.includes(b))){petClosePanel();return}
+ petDrawPortrait(p,b);
+ if(p){const k=petKind(p);$('petTitle').textContent=p.name;$('petDetails').textContent=k.label+' · шанс '+k.chance+'%';$('petAbility').textContent=k.ability+(p.hunger<=20?' Накорми, чтобы бонус снова работал.':'');$('petBar').style.width=Math.round(p.hunger)+'%';$('petStatus').textContent='Сытость '+Math.round(p.hunger)+'% · Дружба '+Math.round(p.bond)+'%';$('petFeed').disabled=G.food<5||p.hunger>=100;return}
+ const v=petHatchTime(b.hatchT),power=lavaPower(G).has(b.lid)&&!G.er&&!G.rip;
+ $('petTitle').textContent='Драконий инкубатор';$('petDetails').textContent=b.hatchId?'Дракончик уже вылупился':power?'Яйцо в тепле':'Нет питания · подключи трубы';$('petAbility').textContent=b.hatchId?'Дракончик живёт на острове.':'Согревай яйцо, чтобы узнать, кто внутри. Прогресс при отключении сохраняется.';$('petBar').style.width=Math.floor(100*v/PET_TIME)+'%';const left=Math.ceil(PET_TIME-v);$('petStatus').textContent=b.hatchId?'100%':Math.floor(100*v/PET_TIME)+'% · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+}
+function petClosePanel(){const q=PET.panel;PET.panel=null;if(q?.p&&q.g===G)paused=q.was;if($('petDialog').open)$('petDialog').close()}
+function petOpenIncubator(b){if(!G||!G.bl.includes(b)||PET.hatch)return;const p=petList(G).find(p=>p.id===b.hatchId);if(p){petOpenDragon(p);return}petClosePanel();PET.panel={b,g:G};$('petActions').hidden=true;$('petPipe').hidden=false;$('petDialog').showModal();petPanelRefresh()}
+function petOpenDragon(p){if(!G||!petList(G).includes(p)||PET.hatch)return;petClosePanel();PET.panel={p,g:G,was:paused};paused=true;$('petActions').hidden=false;$('petPipe').hidden=true;$('petName').value=p.name;$('petDialog').showModal();petPanelRefresh()}
+function petFeed(p){if(!p||G.food<5||p.hunger>=100)return false;G.food-=5;p.hunger=Math.min(100,p.hunger+35);p.happy=2;sfx('ding');save();petPanelRefresh();return true}
+function petChirp(){if(!AU.on||!AU.c||AU.c.state!=='running'||PL.hold)return;const t=AU.c.currentTime;osc('sine',460,t,.13,.055,780,AU.sb);osc('triangle',960,t+.1,.11,.025,560,AU.sb)}
+function petPat(p){if(!p)return;p.happy=2;if(!p.patAt||performance.now()-p.patAt>2500){p.bond=Math.min(100,p.bond+5);p.patAt=performance.now();save()}petChirp();petPanelRefresh()}
+function petControlStart(p){petClosePanel();if(!p||!petList(G).includes(p)||G.er||G.boss||G.raid||G.arena||G.watch||G.rip){toast('Сейчас нельзя управлять дракончиком');return}cancel();PET.control={p,g:G,keys:new Set(),fly:true,z:cam.z};$('petControl').hidden=false;document.body.classList.add('pet-control');$('petControlName').textContent=p.name;$('petFly').textContent='Приземлиться';PCKEYS.clear()}
+function petControlEnd(){const q=PET.control;if(!q)return;PET.control=null;q.p.target=null;q.p.wait=1;cam.z=q.z;$('petControl').hidden=true;document.body.classList.remove('pet-control');PCKEYS.clear();if(q.g===G)save()}
+function petFlyToggle(){const q=PET.control;if(!q)return;if(q.fly&&!walk(q.p.x,q.p.y)){toast('Приземлись на суше');return}q.fly=!q.fly;$('petFly').textContent=q.fly?'Приземлиться':'Взлететь'}
+function petControlFrame(dt){const q=PET.control;if(!q)return;if(q.g!==G||scr!=='game'||paused||G.er||G.boss||G.raid||G.arena||G.watch||G.rip||G.intro){petControlEnd();return}const k=Math.min(1,dt*7);cam.x+=(q.p.x-cam.x)*k;cam.y+=(q.p.y-(q.p.alt||0)-cam.y)*k;cam.z+=(Math.min(5,Math.max(2.5,VW/135))-cam.z)*Math.min(1,dt*3);clampCam()}
+function petMaybeHatch(){if(!G||scr!=='game'||paused||G.er||G.rip||G.boss||G.raid||G.arena||G.watch||G.intro||G.see||qBusy||qListOpen||CAS.on||CTRL.on||PL.hold||PET.control||LORE.run||$('lavaNetwork').open||$('lavaMars').open||$('drPanel').open)return;
+ // Don't interrupt another modal. An open incubator panel may hand off directly to its own scene.
+ const b=G.bl.find(b=>b.t==='lavaincubator'&&!b.hatchId&&b._petPowered&&petHatchTime(b.hatchT)>=PET_TIME&&(!PET.panel||PET.panel.b===b));if(!b)return;
+ if(Array.from(document.querySelectorAll('dialog[open]')).some(e=>e!==$('petDialog')))return;
+ petClosePanel();const p=petNew(G,b,petPickType());save();PET.hatch={p,g:G,was:paused,last:performance.now(),t:0,phase:0};paused=true;$('petHatchScene').hidden=false;document.body.classList.add('pet-hatching');$('petHatchScene').focus();sfx('ding')
+}
+function petFinishHatch(){const r=PET.hatch;if(!r)return;PET.hatch=null;$('petHatchScene').hidden=true;document.body.classList.remove('pet-hatching');if(r.g===G){paused=r.was;toast(r.p.name+' вылупился! · '+petKind(r.p).label);save()}}
+function petHatchFrame(now){const r=PET.hatch;if(!r)return;if(r.g!==G){petFinishHatch();return}r.t+=Math.max(0,Math.min(.1,(now-r.last)/1000));r.last=now;const t=r.t,k=petKind(r.p),cv=$('petHatchCanvas');if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}const c=cv.getContext('2d'),w=cv.width,h=cv.height,x=w/2,y=h*.44,sz=Math.max(3,Math.min(8,w/50,h/75));c.imageSmoothingEnabled=false;c.clearRect(0,0,w,h);
+ const pulse=1+Math.sin(t*7)*.09,g=c.createRadialGradient(x,y,4,x,y,Math.min(w,h)*.61*pulse);g.addColorStop(0,(t<2.6?'#ffe9b0':k.glow)+'dd');g.addColorStop(.28,(t<2.6?'#e59b51':k.glow)+'68');g.addColorStop(1,'#0e111c00');c.fillStyle=g;c.fillRect(0,0,w,h);
+ for(let i=0;i<56;i++){const a=i*2.399963+t*.22,rad=(18+(i*19)%120)*(1+Math.sin(t*1.7+i)*.15);const xx=x+Math.cos(a)*rad*sz/4,yy=y+Math.sin(a)*rad*sz/5;const u=1+(i%3);c.globalAlpha=.35+.55*Math.abs(Math.sin(t*2+i));c.fillStyle=i%3?'#fff5c6':k.glow;c.fillRect(xx|0,yy|0,u,u);if(i%9===0){c.fillRect((xx-2)|0,(yy+1)|0,7,1);c.fillRect((xx+1)|0,(yy-2)|0,1,7)}}c.globalAlpha=1;
+ if(t<2.6){c.save();c.translate(x+Math.sin(t*30)*Math.max(0,t-.65)*2,y+Math.sin(t*4)*4);c.scale(sz,sz);petEgg(c,petClamp((t-.8)/1.4,0,1));c.restore();$('petHatchText').textContent=t<1?'Яйцо сияет…':'Кто-то просыпается!'}
+ else{if(!r.phase){r.phase=1;sfx('fanfare');petChirp()}const e=t-2.6;let alpha=petClamp(e*4,0,1);c.globalAlpha=alpha;petSprite(c,{...r.p,anim:e*2,alt:8,dir:1,sleep:false},x,y+sz*5-Math.min(1,e)*sz*3,sz*1.25);for(let i=0;i<9;i++){c.fillStyle=i%2?'#e0ac7b':'#ffe6b4';c.globalAlpha=Math.max(0,1-e/1.6);c.fillRect(x+(i-4)*e*26,y+e*e*40-10*Math.sin(i),sz,sz*.7)}c.globalAlpha=1;$('petHatchText').textContent=k.label+' дракончик! '+r.p.name+' · '+k.chance+'%'}
+ if(t>=5.6)petFinishHatch()
+}
+function petUiTick(dt){PET.uiT+=dt;if(PET.uiT>.15){PET.uiT=0;if(PET.panel)petPanelRefresh();petMaybeHatch()}if(PET.control)petControlFrame(dt)}
+function petInit(){const d=$('petDialog');d.oncancel=e=>{e.preventDefault();petClosePanel()};d.onclose=()=>{if(PET.panel&&!d.open)petClosePanel()};$('petClose').onclick=petClosePanel;$('petRename').onclick=()=>{const p=PET.panel?.p;if(p){p.name=$('petName').value.trim().slice(0,22)||petKind(p).name;$('petName').value=p.name;save();petPanelRefresh()}};$('petFeed').onclick=()=>petFeed(PET.panel?.p);$('petPat').onclick=()=>petPat(PET.panel?.p);$('petDrive').onclick=()=>petControlStart(PET.panel?.p);$('petPipe').onclick=()=>{const b=PET.panel?.b;petClosePanel();if(b)lavaMapOpen(b)};$('petExit').onclick=petControlEnd;$('petFly').onclick=petFlyToggle;$('petControlPat').onclick=()=>petPat(PET.control?.p);
+ for(const dir of ['up','down','left','right']){const el=$('petDir'+dir);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);PET.control?.keys.add(dir)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>PET.control?.keys.delete(dir)}
+ const keys={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+ document.addEventListener('keydown',e=>{if(PET.hatch){e.preventDefault();e.stopImmediatePropagation();return}if(PET.panel){e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();petClosePanel()}return}if(PET.control){e.preventDefault();e.stopImmediatePropagation();if(keys[e.code])PET.control.keys.add(keys[e.code]);else if(!e.repeat&&e.code==='Space')petFlyToggle();else if(e.code==='Escape')petControlEnd()}},true);
+ document.addEventListener('keyup',e=>{if(PET.control){if(keys[e.code])PET.control.keys.delete(keys[e.code]);e.preventDefault();e.stopImmediatePropagation()}},true);
+ document.addEventListener('visibilitychange',()=>{if(PET.control)PET.control.keys.clear();if(PET.hatch)PET.hatch.last=performance.now()})
+}
+
 lavaInit();
 /* ---------- Книга с Лором игры: одноразовое волшебное открытие ---------- */
 const LORE={cost:12,run:null,magic:7,second:10,end:15.8};
@@ -14037,6 +14192,7 @@ function loreInit(){
 }
 
 loreInit();
+petInit();
 
 newG(Math.random()*1e6|0,-1);seedTrees(42);
 requestAnimationFrame(loop);
