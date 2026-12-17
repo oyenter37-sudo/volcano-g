@@ -788,7 +788,7 @@ body.lore-active> :not(#cv):not(#loreScene):not(script){visibility:hidden!import
 .petTrack{height:13px;border:2px solid #160f1b;background:#130f1b;margin:8px 0 5px;padding:2px}.petTrack i{display:block;width:0;height:100%;background:linear-gradient(90deg,#d77943,#ffde83);transition:width .2s}
 #petAbility{font-size:9px;color:#c6becb;line-height:1.7;margin:12px 0}
 #petActions label{display:block;color:#ffda99;margin-bottom:4px}.petRename{display:flex;gap:4px;margin-bottom:8px}.petRename input{flex:1;min-width:0;background:#171320;color:#fff3dc;border:2px solid #66526b;font:inherit;padding:8px;font-size:12px;touch-action:auto}
-.petButtons{display:grid;grid-template-columns:1fr 1fr;gap:4px}.petButtons button:first-child{grid-column:span 2}.petButtons button:last-child,#petPipe{background:#8c593f;box-shadow:inset 0 2px #dca578,inset 0 -3px #5f423b}#petPipe{width:100%}
+.petButtons{display:grid;grid-template-columns:1fr 1fr;gap:4px}.petButtons button:first-child{grid-column:span 2}#petDrive,#petPipe{background:#8c593f;box-shadow:inset 0 2px #dca578,inset 0 -3px #5f423b}#petPipe{width:100%}#petHit{grid-column:span 2;background:#713a43!important;color:#ffe0db!important;box-shadow:inset 0 2px #a45b62,inset 0 -3px #44262d!important}#petHit[hidden]{display:none!important}
 #petHatchScene,#petControl{position:fixed;inset:0;z-index:3100;overflow:hidden;touch-action:none;outline:0}
 #petHatchScene{background:radial-gradient(ellipse at 50% 45%,#3b2b44df,#0d0a17fa)}
 #petHatchCanvas{width:100%;height:100%;position:absolute;inset:0;image-rendering:pixelated}#petHatchText{position:absolute;bottom:15%;left:5%;right:5%;text-align:center;color:#fff0c8;text-shadow:0 0 12px #ffae67,2px 2px #2c1725;font-size:clamp(11px,3vw,16px);line-height:1.9;overflow-wrap:anywhere}
@@ -804,7 +804,7 @@ body.pet-hatching> :not(#cv):not(#petHatchScene):not(script),body.pet-control> :
 <header><h2 id="petTitle">Дракончик</h2><button id="petClose" aria-label="Закрыть">×</button></header>
 <canvas id="petPortrait" width="160" height="100"></canvas>
 <div id="petDetails"></div><div class="petTrack"><i id="petBar"></i></div><div id="petStatus"></div><p id="petAbility"></p>
-<div id="petActions" hidden><label for="petName">Имя</label><div class="petRename"><input id="petName" maxlength="22" autocomplete="off"><button id="petRename">OK</button></div><div class="petButtons"><button id="petFeed">🍎 Кормить · 5 еды</button><button id="petPat">♥ Погладить</button><button id="petDrive">Управлять</button></div></div>
+<div id="petActions" hidden><label for="petName">Имя</label><div class="petRename"><input id="petName" maxlength="22" autocomplete="off"><button id="petRename">OK</button></div><div class="petButtons"><button id="petFeed">🍎 Кормить · 5 еды</button><button id="petPat">♥ Погладить</button><button id="petDrive">Управлять</button><button id="petHit" type="button" hidden>Заказать мафию · 35 досок</button></div></div>
 <button id="petPipe">Разрез вулкана · трубы</button>
 </dialog>
 <div id="petHatchScene" role="dialog" aria-modal="true" aria-label="Вылупление дракончика" tabindex="-1" hidden><canvas id="petHatchCanvas"></canvas><div id="petHatchText" role="status" aria-live="polite"></div></div>
@@ -1789,6 +1789,7 @@ function fireMeteor(){if(!G||(G.mcd||0)>0||!ghost)return;if(window.__trollpage){
  G.mets.push({x:cx0,y:cy0,d:3.4,t:0,big:true,boss:1});
  G.mev={p:0,b:0,t:0,n:N+1};G.qmet=1;G.mcd=MCD;G.mcl=-1;addNews('с неба падали метеориты',cx0,cy0);mode='sel';ghost=null;hint('');toast('МЕТЕОРИТНЫЙ ДОЖДЬ!');sfx('alarm');rp()}
 function metHit(g,m){const r=m.boss?42:(m.big?28:16),x=m.x,y=m.y,ev=g.mev||{p:0,b:0};
+ for(const p of petList(g).slice())if(Math.hypot(p.x-x,p.y-y)<r+2)petDie(g,p,'метеорит');
  for(const p of g.people)if(!p.dead&&!p.hid&&Math.hypot(p.x-x,p.y-y)<r+2){const was=p.dead;if(!petGuard(g,p))killPersonAt(g,p);if(p.dead&&!was){ev.p++;puff(p.x,p.y-4,8,'#ff7a1a')}}
  for(const sl of g.slimes.slice())if(Math.hypot(sl.x-x,sl.y-y)<r+4){g.slimes.splice(g.slimes.indexOf(sl),1);puff(sl.x,sl.y-3,6,'#ff7a1a')}for(const a of (g.animals||[]).slice())if(Math.hypot(a.x-x,a.y-y)<r+4){g.animals.splice(g.animals.indexOf(a),1);puff(a.x,a.y-3,6,'#ff6a1a')}
  for(const h of g.houses.slice())if(Math.hypot(h.x-x,h.y-y)<r+7){destroyHouse(h);ev.b++}
@@ -1859,6 +1860,7 @@ function lashLightning(g,x,y){
  g.lflash=.32;
  const S=g.storm||(g.storm={k:0,tr:0,b:0});
  sfx('zap',x,y);if(Math.random()<.55)sfx('thunder',x,y);
+ for(const p of petList(g).slice())if(Math.hypot(p.x-x,p.y-y)<13)petDie(g,p,'молния');
  for(const p of g.people)if(!p.dead&&!p.hid&&Math.hypot(p.x-x,p.y-y)<13){const was=p.dead;if(!petGuard(g,p))killPersonAt(g,p);if(p.dead&&!was){S.k++;puff(p.x,p.y-4,12,'#fff3a0')}}
  for(const t of g.trees)if(!t.dead&&Math.hypot(t.x-x,t.y-y)<15){t.dead=.01;t.n=0;S.tr++}
  for(const b of g.bl.slice())if(b.rise>=1&&Math.hypot(b.x-x,b.y-y)<17&&Math.random()<.4){blastBl(g,b);S.b++}
@@ -1887,6 +1889,7 @@ function tornadoTick(g,dt){
  T.x=nx;T.y=ny;
  for(const t of g.trees)if(!t.dead&&Math.hypot(t.x-T.x,t.y-T.y)<24&&Math.random()<dt*.9){t.dead=.01;t.n=0;T.tr=(T.tr||0)+1}
  fenceBlast(T.x,T.y,24);
+ for(const p of petList(g).slice())if(Math.hypot(p.x-T.x,p.y-T.y)<14)petDie(g,p,'торнадо');
  for(const p of g.people)if(!p.dead&&!p.hid&&!(p.tornCd>time)){
   const d=Math.hypot(p.x-T.x,p.y-T.y);
   if(d<42){
@@ -1913,6 +1916,7 @@ function lavaTick(g,dt){
  L.t+=dt;
  const u=Math.min(1,L.t/L.dur),r0=L.r,r=L.rmax*(1-Math.pow(1-u,1.7));
  L.r=r;
+ for(const p of petList(g).slice())if((p.alt||0)<10&&Math.hypot(p.x-L.x,p.y-L.y)<=r+3)petDie(g,p,'лавовый поток');
  for(const p of g.people)if(!p.dead&&!p.hid){const d=Math.hypot(p.x-L.x,p.y-L.y);if(d<=r+3&&d>r0-2){const was=p.dead;if(!petGuard(g,p))killPersonAt(g,p);if(p.dead&&!was){L.k++;puff(p.x,p.y-4,10,'#ff7a1a');sfx('burn',p.x,p.y)}}}
  for(const t of g.trees)if(!t.dead){const d=Math.hypot(t.x-L.x,t.y-L.y);if(d<=r&&d>r0){t.dead=.01;t.n=0;L.tr=(L.tr||0)+1}}
  fenceBlast(L.x,L.y,r);
@@ -2426,7 +2430,7 @@ function spawnPuddles(g,n){
   g.puddles.push({x,y,r:4+Math.random()*5,t:0,wp:0,by:null});made++
  }
  return made}
-function lose(g){lavaErupt(g);const sh=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+function lose(g){lavaErupt(g);for(const p of petList(g).slice())if(Math.random()<.5)petDie(g,p,'извержение');const sh=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
  const hs=sh(g.houses),bs=sh(g.bl.filter(b=>b.t!='barrel'&&!lavaIndustry(b.t))),ps=sh(g.people.filter(p=>!p.dead)),nh=Math.round(hs.length/2),nb=Math.round(bs.length/2),np=Math.round(ps.length/2);
  hs.slice(0,nh).forEach(destroyHouse);bs.slice(0,nb).forEach(b=>{const i=g.bl.indexOf(b);if(i<0)return;g.bl.splice(i,1);if(b.who){const p=b.who;p.hid=0;p.x=b.x;p.y=b.y+3;p.st='idle';p.t=.3}sfx('crumble',b.x,b.y);puff(b.x,b.y-8,20,'#c8924f');puff(b.x,b.y-8,10,'#a8342a')});
  let lost=0;ps.slice(0,np).forEach(p=>{if(petGuard(g,p))return;p.dead=2;lost++;puff(p.x,p.y-4,10,'#fff')});
@@ -2482,7 +2486,7 @@ const BUILD_INFO={
  cleaner:{n:'Уборщики',d:'Собирают лужи, кровь и мусор. Работа грязная, зато остров не превращается в свалку.'},
  cleaner2:{n:'Уборщики +',d:'Улучшенное депо за 130 досок: двое уборщиков вместо одного. Грязь не выдержит.'},
  cleaner5:{n:'Уборщики ×5',d:'Двухэтажное депо за 260 досок: сразу пять уборщиков выходят на работу и быстро наводят порядок.'},
- mafia:{n:'Дом Мафии',d:'Здесь заказывают неугодных жителей за 35 досок. Свидетелей не будет. Самоубийцы заказывают себя бесплатно.'},
+ mafia:{n:'Дом Мафии',d:'Здесь заказывают неугодных жителей и дракончиков за 35 досок. Свидетелей не будет. Самоубийцы заказывают себя бесплатно.'},
  police:{n:'Полиция',d:'Охранник патрулирует остров и ловит бунтовщиков. Дорого, но зато с фуражкой.'},
  police2:{n:'Двойная полиция',d:'Двое охранников в одном участке: патрулируют вдвоём и ловят бунтовщиков быстрее. Фуражек тоже две.'},
  casino:{n:'Казино',d:'Внутри — пиксельные слоты: ставь доски, нефть или еду и крути барабаны. Кто-то разбогатеет — статистика пока молчит.'},
@@ -6725,7 +6729,8 @@ function mafiaTick(g,dt){
  const list=g.mafia||(g.mafia=[]);
  for(let i=list.length-1;i>=0;i--){
   const m=list[i];
-  if(!m.b||!g.bl.includes(m.b)||(m.b.t!='mafia'&&m.b.t!='lair')||m.b.rise<1){list.splice(i,1);continue}
+  if(!m.b||!g.bl.includes(m.b)||(m.b.t!='mafia'&&m.b.t!='lair')||m.b.rise<1){if(m.petHit&&m.target){m.target.hit=0}list.splice(i,1);continue}
+  if(m.petHit&&m.st!=='leave'){petMafiaTick(g,m,dt);continue}
   const p=m.target,invalid=!p||p.dead||p.hid||!g.people.includes(p)||p.st=='jump'||p.st=='held';
   if(m.st!='leave'&&m.st!='stab'&&invalid){mafiaLeave(m);continue}
   if(m.st=='out'){
@@ -13894,7 +13899,7 @@ function lavaInit(){
 const ILAVA=icon(c=>{c.imageSmoothingEnabled=false;c.drawImage(S.drop,0,0,18,18);const im=c.getImageData(0,0,18,18),d=im.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const v=Math.max(d[i],d[i+1],d[i+2])/255;d[i]=Math.round(42+213*v);d[i+1]=Math.round(15+144*v);d[i+2]=Math.round(8+42*v)}c.putImageData(im,0,0)},18,18);
 const ILAVAPIPE=icon(c=>{c.lineWidth=8;c.strokeStyle='#3c2c32';c.beginPath();c.moveTo(4,26);c.lineTo(4,10);c.lineTo(24,10);c.lineTo(24,3);c.stroke();c.lineWidth=5;c.strokeStyle='#f0782e';c.stroke();c.lineWidth=1;c.strokeStyle='#ffdb95';c.stroke()},30,30);
 /* Dragon nursery — persistent pets, power-dependent incubation and pixel sprites. */
-const PET_TIME=180;
+const PET_TIME=180,PET_STARVE=30,PET_HIT_PRICE=35;
 const PET_KINDS=[
  {id:'fire',label:'Огненный',name:'Искорка',chance:50,body:'#f87942',shade:'#b84d38',light:'#ffb45d',wing:'#e4544a',belly:'#ffe4a0',glow:'#ffac53',ability:'Ускоряет лавовые добытчики на 20%.'},
  {id:'ice',label:'Ледяной',name:'Снежок',chance:30,body:'#8cdeed',shade:'#4385b2',light:'#dcfaff',wing:'#72b9ed',belly:'#effffd',glow:'#9bedff',ability:'Восстанавливает 0,2% стабильности в секунду.'},
@@ -13908,14 +13913,35 @@ const petHatchTime=v=>petClamp(v,0,PET_TIME);
 const petKind=p=>PET_KINDS.find(k=>k.id===p.type)||PET_KINDS[0];
 function petPickType(r=Math.random()){let n=petClamp(r,0,.999999)*100;for(const k of PET_KINDS){n-=k.chance;if(n<0)return k}return PET_KINDS.at(-1)}
 function petList(g){return g.pets||(g.pets=[])}
-function petRecord(g,p){const k=petKind(p);return {id:p.id|0,type:k.id,name:String(p.name||k.name).trim().slice(0,22)||k.name,x:petClamp(p.x,C-310,C+310),y:petClamp(p.y,C-310,C+310),home:p.home|0,hunger:petClamp(p.hunger??100,0,100),bond:petClamp(p.bond??0,0,100),reward:petClamp(p.reward,0,60),guard:petClamp(p.guard??3,0,3),guardT:petClamp(p.guardT,0,60)}}
-function petSave(g){return petList(g).map(p=>petRecord(g,p))}
-function petLoad(g,s){const ids=new Set();g.pets=[];for(const raw of Array.isArray(s.pets)?s.pets:[]){if(!raw||!(raw.id>0)||ids.has(raw.id|0))continue;const p=petRecord(g,raw);ids.add(p.id);g.pets.push(p)}g.petSeq=Math.max(0,s.petSeq|0,...ids)}
+function petRecord(g,p){const k=petKind(p);return {id:p.id|0,type:k.id,name:String(p.name||k.name).trim().slice(0,22)||k.name,x:petClamp(p.x,C-310,C+310),y:petClamp(p.y,C-310,C+310),home:p.home|0,hunger:petClamp(p.hunger??100,0,100),bond:petClamp(p.bond??0,0,100),reward:petClamp(p.reward,0,60),guard:petClamp(p.guard??3,0,3),guardT:petClamp(p.guardT,0,60),starve:petClamp(p.starve,0,PET_STARVE),hit:p.hit?1:0}}
+function petSave(g){return petList(g).filter(p=>!p.dead).map(p=>petRecord(g,p))}
+function petLoad(g,s){const ids=new Set();g.pets=[];for(const raw of Array.isArray(s.pets)?s.pets:[]){if(!raw||raw.dead||!(raw.id>0)||ids.has(raw.id|0))continue;const p=petRecord(g,raw);ids.add(p.id);g.pets.push(p)}g.petSeq=Math.max(0,s.petSeq|0,...ids)}
 function petHome(g,p){return g.bl.find(b=>b.t==='lavaincubator'&&b.lid===p.home)}
 function petLun(g,p){let near=null,d=Infinity;for(const b of g.bl){if(!['lun','lunp'].includes(b.t)||b.rise<1||b.junk)continue;const a=Math.hypot(b.x-p.x,b.y-p.y);if(a<d){d=a;near=b}}return near}
 function petBonus(g,kind,each,max){let n=0;for(const p of petList(g))if(p.type===kind&&p.hunger>20)n++;return Math.min(max,n*each)}
 const petIce=g=>petBonus(g,'ice',.2,.6),petElec=g=>petBonus(g,'electric',.15,.45),petFire=g=>petBonus(g,'fire',.2,.6);
 function petGuard(g,v){const p=petList(g).find(p=>p.type==='ghost'&&p.hunger>20&&p.guard>=1);if(!p)return false;p.guard--;p.happy=2;puff(v.x,v.y-5,10,'#b7fff0');puff(p.x,p.y-8,6,'#a7ddeb');sfx('ding');return true}
+// Orders and mortality use the same persistent pet ID as the incubator.
+function petMafiaHouse(g,p){let b=null,d=Infinity;const is=islAt(p.x,p.y)||mainIsl;for(const h of g.bl){if(h.t!=='mafia'||h.rise<1||h.junk||h.off||islAt(h.x,h.y)!==is)continue;const n=Math.hypot(h.x-p.x,h.y-p.y);if(n<d){d=n;b=h}}return b}
+function petSpawnHit(g,p,b){const sp=cleanerSpot(b);(g.mafia||(g.mafia=[])).push({b,target:p,petHit:1,x:b.x,y:b.y+3,tx:sp[0],ty:sp[1],dir:1,an:0,pk:null,pa:null,pi:0,st:'out',t:0,hid:0,md:80,stuck:0,rp:0,pt:0});p.hit=1;sfx('whoosh',b.x,b.y)}
+function petOrderHit(p){const g=G;if(!g||!p||!petList(g).includes(p)||p.dead||p.hit)return false;const b=petMafiaHouse(g,p);if(!b){toast('Нужен Дом Мафии на острове');return false}if(g.wood<PET_HIT_PRICE){toast('Не хватает досок: '+PET_HIT_PRICE);sfx('err');return false}g.wood-=PET_HIT_PRICE;petSpawnHit(g,p,b);petClosePanel();toast('Мафия вышла на дело (−35 досок)');save();return true}
+function petMafiaTick(g,m,dt){const p=m.target;if(!p||p.dead||!petList(g).includes(p)){mafiaLeave(m);return}
+ const near=Math.hypot(p.x-m.x,p.y-m.y),low=(p.alt||0)<=6;
+ if(m.st==='out'){const r=mv(m,dt,28);if(r===1||r===2){m.st='go';m.pa=null;m.pk=null;m.pt=0}return}
+ if(m.st==='stab'){if(!low||near>18||!los(m.x,m.y,p.x,p.y)){m.st='go';m.t=0;m.pa=null;m.pk=null;return}m.t+=dt;m.dir=p.x<m.x?-1:1;if(m.t>=.55)petDie(g,p,'мафия');return}
+ if(low&&near<9&&los(m.x,m.y,p.x,p.y)){m.st='stab';m.t=0;m.dir=p.x<m.x?-1:1;sfx('knife',p.x,p.y);return}
+ // When the pet is airborne, wait near its planned landing or the nearest safe ground.
+ m.retry=Math.max(0,(m.retry||0)-dt);if(m.retry>0)return;
+ const dst=p.target&&walk(p.target.x,p.target.y)&&!low?p.target:walk(p.x,p.y)?p:petLanding(p.x,p.y);
+ if(!walk(dst.x,dst.y)){m.retry=.8;return}
+ m.tx=dst.x;m.ty=dst.y;const r=mv(m,dt,38);if(r===2){m.retry=.8;m.pa=null;m.pk=null;m.pt=0}
+}
+function petDie(g,p,cause){const list=petList(g),i=list.indexOf(p);if(i<0||p.dead)return false;p.dead=1;list.splice(i,1);p.hit=0;
+ (g.petDeaths||(g.petDeaths=[])).push({...p,anim:0,sleep:true,moving:false,alt:0,deathAlt:p.alt||0,t:0});
+ for(const m of g.mafia||[])if(m.target===p)mafiaLeave(m);
+ if(PET.control?.p===p)petControlEnd();if(PET.panel?.p===p)petClosePanel();
+ puff(p.x,p.y-(p.alt||0)-4,11,'#bdb1b5');sfx('fall',p.x,p.y);toast(p.name+' погиб · '+cause);if(g===G)save();return true
+}
 function petIncTick(g,dt,nodes,power){for(const b of nodes){if(b.t!=='lavaincubator')continue;b._petPowered=power.has(b.lid)&&!g.er&&!g.rip;if(!b._petPowered||b.hatchId)continue;b.hatchT=petHatchTime((b.hatchT||0)+dt);if(Math.random()<dt*4&&b.hatchT>0)PA.push({x:b.x+(Math.random()-.5)*12,y:b.y-18,vx:(Math.random()-.5)*8,vy:-12-Math.random()*12,l:.65,m:.65,c:'#ffd78a',s:1,k:0,g:0})}}
 function petBound(x,y){const r=Math.hypot(x-C,y-C);return r>305?{x:C+(x-C)*305/r,y:C+(y-C)*305/r}:{x,y}}
 function petLanding(x,y){for(let i=0;i<32;i++){const a=i*2.399963,r=12+4*i,xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r;if(walk(xx,yy)&&Math.hypot(xx-C,yy-C)<305)return {x:xx,y:yy}}return petBound(x,y)}
@@ -13926,7 +13952,13 @@ function petTarget(g,p,night){const lu=petLun(g,p),home=petHome(g,p);let x=home?
  p.target=petLanding(x,y);p.wait=0;p.sleep=false;
 }
 function petTick(g,dt){if(g.slot<0||g.rip)return;const night=nightFactor()>.5;
- for(const p of petList(g)){const k=petKind(p);p.anim=(p.anim||0)+dt;p.happy=Math.max(0,(p.happy||0)-dt);p.hunger=Math.max(0,p.hunger-dt*.055);
+ if(g.petDeaths)g.petDeaths=g.petDeaths.filter(p=>(p.t+=dt)<2);
+ for(const p of petList(g).slice()){const k=petKind(p);p.anim=(p.anim||0)+dt;p.happy=Math.max(0,(p.happy||0)-dt);
+ const before=p.hunger;p.hunger=Math.max(0,p.hunger-dt*.055);
+ if(before>20&&p.hunger<=20)toast(p.name+' голоден! Покорми дракончика.');
+ if(p.hunger<=0){if(!(p.starve>0))toast(p.name+' умирает от голода! 30 секунд на спасение.');p.starve=(p.starve||0)+dt;if(p.starve>=PET_STARVE){petDie(g,p,'голод');continue}}else p.starve=0;
+ // An unfinished paid order resumes after loading a save, without a second charge.
+ if(p.hit&&!(g.mafia||[]).some(m=>m.petHit&&m.target===p&&m.st!=='leave')){const b=petMafiaHouse(g,p);if(b)petSpawnHit(g,p,b);else p.hit=0}
  if(p.type==='ghost'){p.guardT=(p.guardT||0)+dt;if(p.guardT>=60){p.guardT-=60;p.guard=3}}
  if(p.type==='gold'&&p.hunger>20){p.reward=(p.reward||0)+dt;if(p.reward>=60){p.reward-=60;const n=Math.random();if(n<.4){g.wood+=15;toast(p.name+' нашёл 15 досок!')}else if(n<.8){g.food+=10;toast(p.name+' нашёл 10 еды!')}else{g.oil=fmtO(g.oil+5);toast(p.name+' нашёл 5 нефти!')}p.happy=2;puff(p.x,p.y-6,9,k.glow)}}
  const ctrl=PET.control?.p===p?PET.control:null;
@@ -13967,25 +13999,26 @@ function petSprite(c,p,x=0,y=0,scale=1){const k=petKind(p),a=p.anim||0,sleep=p.s
  c.restore()
 }
 function petHeart(c,x,y,col='#ff95ab'){c.fillStyle=col;for(const [dx,dy,w] of [[-3,-2,3],[1,-2,3],[-4,-1,9],[-3,0,7],[-2,1,5],[-1,2,3],[0,3,1]])c.fillRect(Math.round(x+dx),Math.round(y+dy),w,1)}
-function drawPetsWorld(c,g){for(const p of petList(g)){const h=p.alt||0,a=p.anim||0;c.save();c.globalAlpha=.22;c.fillStyle='#24232c';c.beginPath();c.ellipse(p.x,p.y+1,9,3,0,0,Math.PI*2);c.fill();c.restore();petSprite(c,p,p.x,p.y-h,.84);if(p.happy>0){petHeart(c,p.x+Math.sin(a*6)*4,p.y-h-22-(2-Math.min(2,p.happy))*4)}else if(p.sleep&&!p.moving){c.fillStyle='#d5efff';c.font='6px monospace';c.fillText('z',p.x+8,p.y-h-12-Math.sin(a*2)*2)}if(p.type==='ghost'||p.type==='gold'){c.fillStyle=petKind(p).glow;c.globalAlpha=.8;c.fillRect(Math.round(p.x+Math.cos(a*2)*13),Math.round(p.y-h-8+Math.sin(a*3)*8),1,2);c.globalAlpha=1}}}
+function drawPetsWorld(c,g){for(const p of petList(g)){const h=p.alt||0,a=p.anim||0;c.save();c.globalAlpha=.22;c.fillStyle='#24232c';c.beginPath();c.ellipse(p.x,p.y+1,9,3,0,0,Math.PI*2);c.fill();c.restore();petSprite(c,p,p.x,p.y-h,.84);if(p.hunger<=20){c.fillStyle=p.hunger<=0?'#ff6464':'#ffc673';c.fillRect(Math.round(p.x),Math.round(p.y-h-24),2,4);c.fillRect(Math.round(p.x),Math.round(p.y-h-19),2,2)}else if(p.happy>0){petHeart(c,p.x+Math.sin(a*6)*4,p.y-h-22-(2-Math.min(2,p.happy))*4)}else if(p.sleep&&!p.moving){c.fillStyle='#d5efff';c.font='6px monospace';c.fillText('z',p.x+8,p.y-h-12-Math.sin(a*2)*2)}if(p.type==='ghost'||p.type==='gold'){c.fillStyle=petKind(p).glow;c.globalAlpha=.8;c.fillRect(Math.round(p.x+Math.cos(a*2)*13),Math.round(p.y-h-8+Math.sin(a*3)*8),1,2);c.globalAlpha=1}}for(const p of g.petDeaths||[]){c.save();c.globalAlpha=Math.min(1,Math.max(0,(2-p.t)/1.2));petSprite(c,p,p.x,p.y-Math.max(0,p.deathAlt*(1-p.t*3)),.84);c.restore()}}
 function petAt(w){return petList(G).slice().reverse().find(p=>Math.hypot(w.x-p.x,w.y-(p.y-(p.alt||0)-7))<Math.max(10,15/cam.z))}
-function petDrawPortrait(p,b){const cv=$('petPortrait'),c=cv.getContext('2d');cv.width=160;cv.height=100;c.imageSmoothingEnabled=false;c.clearRect(0,0,160,100);const a=time*2,gl=c.createRadialGradient(80,54,4,80,54,60);gl.addColorStop(0,p?petKind(p).glow+'55':'#f6b55f55');gl.addColorStop(1,'#241f2b00');c.fillStyle=gl;c.fillRect(0,0,160,100);for(let i=0;i<12;i++){const x=80+Math.cos(i*2.4+a*.22)*(30+i*1.6),y=48+Math.sin(i*1.9+a*.6)*34;c.fillStyle=i%2?'#f4d8ac':'#ffffff';c.fillRect(x|0,y|0,2,2)}if(p){petSprite(c,{...p,anim:a,dir:1,alt:5,sleep:false},80,78,3);if(p.happy>0)petHeart(c,114,24)}else{c.save();c.translate(80,69);c.scale(4,4);petEgg(c,Math.max(0,(petHatchTime(b.hatchT)/PET_TIME-.73)*4));c.restore()}}
+function petDrawPortrait(p,b){const cv=$('petPortrait'),c=cv.getContext('2d');cv.width=160;cv.height=100;c.imageSmoothingEnabled=false;c.clearRect(0,0,160,100);const a=time*2,gl=c.createRadialGradient(80,54,4,80,54,60);gl.addColorStop(0,p?petKind(p).glow+'55':'#f6b55f55');gl.addColorStop(1,'#241f2b00');c.fillStyle=gl;c.fillRect(0,0,160,100);for(let i=0;i<12;i++){const x=80+Math.cos(i*2.4+a*.22)*(30+i*1.6),y=48+Math.sin(i*1.9+a*.6)*34;c.fillStyle=i%2?'#f4d8ac':'#ffffff';c.fillRect(x|0,y|0,2,2)}if(p){petSprite(c,{...p,anim:a,dir:1,alt:5,sleep:false},80,78,3);if(p.happy>0)petHeart(c,114,24)}else{c.save();c.translate(80,69);c.scale(4,4);if(!b.hatchId)petEgg(c,Math.max(0,(petHatchTime(b.hatchT)/PET_TIME-.73)*4));else{c.fillStyle='#b9a1a0';c.fillRect(-6,0,5,2);c.fillRect(2,1,5,2);c.fillStyle='#e3c9b0';c.fillRect(-5,-1,2,1);c.fillRect(3,0,3,1)}c.restore()}}
 function petPanelRefresh(){const q=PET.panel;if(!q)return;const isPet=!!q.p,b=q.b,p=q.p;if(q.g!==G||(p&&!petList(G).includes(p))||(b&&!G.bl.includes(b))){petClosePanel();return}
  petDrawPortrait(p,b);
- if(p){const k=petKind(p);$('petTitle').textContent=p.name;$('petDetails').textContent=k.label+' · шанс '+k.chance+'%';$('petAbility').textContent=k.ability+(p.hunger<=20?' Накорми, чтобы бонус снова работал.':'');$('petBar').style.width=Math.round(p.hunger)+'%';$('petStatus').textContent='Сытость '+Math.round(p.hunger)+'% · Дружба '+Math.round(p.bond)+'%';$('petFeed').disabled=G.food<5||p.hunger>=100;return}
+ if(p){const k=petKind(p);$('petTitle').textContent=p.name;$('petDetails').textContent=k.label+' · шанс '+k.chance+'%';$('petAbility').textContent=k.ability+(p.hunger<=20?' Накорми, чтобы бонус снова работал.':'');$('petBar').style.width=Math.round(p.hunger)+'%';$('petStatus').textContent=p.hunger<=0?'Голод! '+Math.max(0,Math.ceil(PET_STARVE-(p.starve||0)))+' с до гибели':'Сытость '+Math.round(p.hunger)+'% · Дружба '+Math.round(p.bond)+'%';$('petFeed').disabled=G.food<5||p.hunger>=100;
+ const hit=$('petHit');hit.hidden=!p.hit&&!petMafiaHouse(G,p);hit.disabled=!!p.hit||G.wood<PET_HIT_PRICE;hit.textContent=p.hit?'Мафия уже в пути':q.confirmHit?'Подтвердить заказ · 35 досок':'Заказать мафию · 35 досок';return}
  const v=petHatchTime(b.hatchT),power=lavaPower(G).has(b.lid)&&!G.er&&!G.rip;
- $('petTitle').textContent='Драконий инкубатор';$('petDetails').textContent=b.hatchId?'Дракончик уже вылупился':power?'Яйцо в тепле':'Нет питания · подключи трубы';$('petAbility').textContent=b.hatchId?'Дракончик живёт на острове.':'Согревай яйцо, чтобы узнать, кто внутри. Прогресс при отключении сохраняется.';$('petBar').style.width=Math.floor(100*v/PET_TIME)+'%';const left=Math.ceil(PET_TIME-v);$('petStatus').textContent=b.hatchId?'100%':Math.floor(100*v/PET_TIME)+'% · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+ $('petTitle').textContent='Драконий инкубатор';$('petDetails').textContent=b.hatchId?'Дракончик погиб':power?'Яйцо в тепле':'Нет питания · подключи трубы';$('petAbility').textContent=b.hatchId?'Инкубатор пуст. Для нового дракончика построй ещё один.':'Согревай яйцо, чтобы узнать, кто внутри. Прогресс при отключении сохраняется.';$('petBar').style.width=Math.floor(100*v/PET_TIME)+'%';const left=Math.ceil(PET_TIME-v);$('petStatus').textContent=b.hatchId?'100%':Math.floor(100*v/PET_TIME)+'% · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
 }
 function petClosePanel(){const q=PET.panel;PET.panel=null;if(q?.p&&q.g===G)paused=q.was;if($('petDialog').open)$('petDialog').close()}
 function petOpenIncubator(b){if(!G||!G.bl.includes(b)||PET.hatch)return;const p=petList(G).find(p=>p.id===b.hatchId);if(p){petOpenDragon(p);return}petClosePanel();PET.panel={b,g:G};$('petActions').hidden=true;$('petPipe').hidden=false;$('petDialog').showModal();petPanelRefresh()}
 function petOpenDragon(p){if(!G||!petList(G).includes(p)||PET.hatch)return;petClosePanel();PET.panel={p,g:G,was:paused};paused=true;$('petActions').hidden=false;$('petPipe').hidden=true;$('petName').value=p.name;$('petDialog').showModal();petPanelRefresh()}
-function petFeed(p){if(!p||G.food<5||p.hunger>=100)return false;G.food-=5;p.hunger=Math.min(100,p.hunger+35);p.happy=2;sfx('ding');save();petPanelRefresh();return true}
+function petFeed(p){if(!p||G.food<5||p.hunger>=100)return false;G.food-=5;p.hunger=Math.min(100,p.hunger+35);p.starve=0;p.happy=2;sfx('ding');save();petPanelRefresh();return true}
 function petChirp(){if(!AU.on||!AU.c||AU.c.state!=='running'||PL.hold)return;const t=AU.c.currentTime;osc('sine',460,t,.13,.055,780,AU.sb);osc('triangle',960,t+.1,.11,.025,560,AU.sb)}
 function petPat(p){if(!p)return;p.happy=2;if(!p.patAt||performance.now()-p.patAt>2500){p.bond=Math.min(100,p.bond+5);p.patAt=performance.now();save()}petChirp();petPanelRefresh()}
 function petControlStart(p){petClosePanel();if(!p||!petList(G).includes(p)||G.er||G.boss||G.raid||G.arena||G.watch||G.rip){toast('Сейчас нельзя управлять дракончиком');return}cancel();PET.control={p,g:G,keys:new Set(),fly:true,z:cam.z};$('petControl').hidden=false;document.body.classList.add('pet-control');$('petControlName').textContent=p.name;$('petFly').textContent='Приземлиться';PCKEYS.clear()}
 function petControlEnd(){const q=PET.control;if(!q)return;PET.control=null;q.p.target=null;q.p.wait=1;cam.z=q.z;$('petControl').hidden=true;document.body.classList.remove('pet-control');PCKEYS.clear();if(q.g===G)save()}
 function petFlyToggle(){const q=PET.control;if(!q)return;if(q.fly&&!walk(q.p.x,q.p.y)){toast('Приземлись на суше');return}q.fly=!q.fly;$('petFly').textContent=q.fly?'Приземлиться':'Взлететь'}
-function petControlFrame(dt){const q=PET.control;if(!q)return;if(q.g!==G||scr!=='game'||paused||G.er||G.boss||G.raid||G.arena||G.watch||G.rip||G.intro){petControlEnd();return}const k=Math.min(1,dt*7);cam.x+=(q.p.x-cam.x)*k;cam.y+=(q.p.y-(q.p.alt||0)-cam.y)*k;cam.z+=(Math.min(5,Math.max(2.5,VW/135))-cam.z)*Math.min(1,dt*3);clampCam()}
+function petControlFrame(dt){const q=PET.control;if(!q)return;if(q.g!==G||scr!=='game'||paused||G.er||G.boss||G.raid||G.arena||G.watch||G.rip||G.intro){petControlEnd();return}const k=Math.min(1,dt*7);const name=q.p.name+(q.p.hunger<=0?' · ГОЛОД '+Math.max(0,Math.ceil(PET_STARVE-(q.p.starve||0)))+'с':q.p.hunger<=20?' · Голоден':'');if($('petControlName').textContent!==name)$('petControlName').textContent=name;cam.x+=(q.p.x-cam.x)*k;cam.y+=(q.p.y-(q.p.alt||0)-cam.y)*k;cam.z+=(Math.min(5,Math.max(2.5,VW/135))-cam.z)*Math.min(1,dt*3);clampCam()}
 function petMaybeHatch(){if(!G||scr!=='game'||paused||G.er||G.rip||G.boss||G.raid||G.arena||G.watch||G.intro||G.see||qBusy||qListOpen||CAS.on||CTRL.on||PL.hold||PET.control||LORE.run||$('lavaNetwork').open||$('lavaMars').open||$('drPanel').open)return;
  // Don't interrupt another modal. An open incubator panel may hand off directly to its own scene.
  const b=G.bl.find(b=>b.t==='lavaincubator'&&!b.hatchId&&b._petPowered&&petHatchTime(b.hatchT)>=PET_TIME&&(!PET.panel||PET.panel.b===b));if(!b)return;
@@ -14001,7 +14034,7 @@ function petHatchFrame(now){const r=PET.hatch;if(!r)return;if(r.g!==G){petFinish
  if(t>=5.6)petFinishHatch()
 }
 function petUiTick(dt){PET.uiT+=dt;if(PET.uiT>.15){PET.uiT=0;if(PET.panel)petPanelRefresh();petMaybeHatch()}if(PET.control)petControlFrame(dt)}
-function petInit(){const d=$('petDialog');d.oncancel=e=>{e.preventDefault();petClosePanel()};d.onclose=()=>{if(PET.panel&&!d.open)petClosePanel()};$('petClose').onclick=petClosePanel;$('petRename').onclick=()=>{const p=PET.panel?.p;if(p){p.name=$('petName').value.trim().slice(0,22)||petKind(p).name;$('petName').value=p.name;save();petPanelRefresh()}};$('petFeed').onclick=()=>petFeed(PET.panel?.p);$('petPat').onclick=()=>petPat(PET.panel?.p);$('petDrive').onclick=()=>petControlStart(PET.panel?.p);$('petPipe').onclick=()=>{const b=PET.panel?.b;petClosePanel();if(b)lavaMapOpen(b)};$('petExit').onclick=petControlEnd;$('petFly').onclick=petFlyToggle;$('petControlPat').onclick=()=>petPat(PET.control?.p);
+function petInit(){const d=$('petDialog');d.oncancel=e=>{e.preventDefault();petClosePanel()};d.onclose=()=>{if(PET.panel&&!d.open)petClosePanel()};$('petClose').onclick=petClosePanel;$('petRename').onclick=()=>{const p=PET.panel?.p;if(p){p.name=$('petName').value.trim().slice(0,22)||petKind(p).name;$('petName').value=p.name;save();petPanelRefresh()}};$('petFeed').onclick=()=>petFeed(PET.panel?.p);$('petPat').onclick=()=>petPat(PET.panel?.p);$('petDrive').onclick=()=>petControlStart(PET.panel?.p);$('petHit').onclick=()=>{const q=PET.panel;if(!q?.p||q.p.hit)return;if(!q.confirmHit){q.confirmHit=true;petPanelRefresh();return}if(!petOrderHit(q.p)){q.confirmHit=false;petPanelRefresh()}};$('petPipe').onclick=()=>{const b=PET.panel?.b;petClosePanel();if(b)lavaMapOpen(b)};$('petExit').onclick=petControlEnd;$('petFly').onclick=petFlyToggle;$('petControlPat').onclick=()=>petPat(PET.control?.p);
  for(const dir of ['up','down','left','right']){const el=$('petDir'+dir);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);PET.control?.keys.add(dir)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>PET.control?.keys.delete(dir)}
  const keys={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
  document.addEventListener('keydown',e=>{if(PET.hatch){e.preventDefault();e.stopImmediatePropagation();return}if(PET.panel){e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();petClosePanel()}return}if(PET.control){e.preventDefault();e.stopImmediatePropagation();if(keys[e.code])PET.control.keys.add(keys[e.code]);else if(!e.repeat&&e.code==='Space')petFlyToggle();else if(e.code==='Escape')petControlEnd()}},true);
