@@ -827,8 +827,11 @@ body.pet-hatching> :not(#cv):not(#petHatchScene):not(script),body.pet-control> :
 #foodDetails b,#foodClose{margin-left:auto;color:#ffda86}
 #foodClose{background:#63333a;padding:7px 10px;border:2px solid #b16358}
 #foodDetails img{width:24px;image-rendering:pixelated}
-#cards .ironTag{position:absolute;bottom:2px;right:3px;background:#282535ed;color:#d4e5ff;font-size:9px;display:flex;align-items:center;gap:2px;padding:1px}
-#cards .card .ironTag img{display:block;width:12px;height:12px;margin:0}
+#cards .buildCosts{position:absolute;left:3px;right:3px;top:2px;z-index:2;display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:7px;line-height:1;font-weight:700;text-shadow:1px 1px 0 #1a0d08,0 0 2px #1a0d08;pointer-events:none}
+#cards .buildCosts>span{display:inline-flex;align-items:center;gap:1px;white-space:nowrap}
+#cards .buildCosts .wood{color:#ffd86b}#cards .buildCosts .oil{color:#c9baf0}#cards .buildCosts .lava{color:#ff9b50}#cards .buildCosts .iron{color:#d4e5ff}
+#cards .card .buildCosts img{display:block;width:9px;height:9px;margin:0;transform:none}
+#cards .card.ironPriced,#cards.industryGrid .card.ironPriced{padding-top:12px}
 </style>
 <dialog id="foodDetails"><header>Запасы еды<button id="foodClose" aria-label="Закрыть">✕</button></header>
 <section><img id="picmeat">Мясо<b id="stockmeat"></b></section>
@@ -1465,7 +1468,19 @@ function dFastBullets(c){
 }
 function icon(fn,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return c.toDataURL()}
 /* ---------- качества жителей ---------- */
-const metalPrices={oldphone:2,brokenpc:5,tesla:8,gmouse:1,oldbat:3,rtx5080:20,oldgpu:6,tv:8,ps4:10,speaker:4,router:3,generator:12,buggy:16};
+const metalPrices={
+ oldphone:2,brokenpc:5,tesla:8,gmouse:1,oldbat:3,rtx5080:20,oldgpu:6,tv:8,ps4:10,speaker:4,router:3,generator:12,buggy:16,
+ oil:5,forge:8,barrel:4,stab:6,breadmill:3,farm2:5,repairman:6,
+ comp:10,cinema:8,krin:20,ferris:16,carousel:7,coaster:25,plerik:4,
+ romanpost:15,admiralty:18,lighthouse:5,bell:4,lab:12,lavalab:25,lavarig:12,rocket:60
+};
+function ironPrice(k,g=G){
+ // The initial oil pump and two usable stabilizers remain accessible without iron.
+ // Count construction sites too, so ordering several at once cannot bypass the price.
+ if(g&&k==='oil'&&!(g.oils||[]).length)return 0;
+ if(g&&k==='stab'&&(g.bl||[]).filter(b=>b.t==='stab'&&!b.junk).length<2)return 0;
+ return metalPrices[k]||0;
+}
 const industries={
  ironmine:['Шахта',120,0,'Каждые 8 секунд добывает 2 железа. Не влияет на стабильность.'],
  breadmill:['Мельница',100,0,'Выпекает 3 хлеба каждые 10 секунд.'],
@@ -2806,8 +2821,8 @@ const BUILD_INFO={
  router:{n:'Роутер',d:'Роутер за 180 досок: мигает лампочками и раздаёт Wi-Fi. Игроман рядом с включённым роутером чувствует себя как рядом с ПК.'},
  generator:{n:'Электрогенератор',d:'Человек бежит на беговой дорожке, и всё это — в энергию.'}
 };
-function buildPrice(k,sp){const cd=sp!=null?{o:(G&&G.sup&&G.sup[sp]?G.sup[sp].p:1)}:(COST[k]||COST.house);const o=cd.o||0,w=cd.w||0;return{o,w,iron:metalPrices[k]||0,p:o||w}}
-function costString(pr){const a=[];if(pr.w)a.push(pr.w+' '+(pr.w===1?'доска':'досок'));if(pr.o)a.push(pr.o+' нефти');if(pr.iron)a.push(pr.iron+' железа');return a.join(' + ')}
+function buildPrice(k,sp){const cd=sp!=null?{o:(G&&G.sup&&G.sup[sp]?G.sup[sp].p:1)}:(COST[k]||COST.house);const o=cd.o||0,w=cd.w||0,l=cd.l||0;return{o,w,l,iron:ironPrice(k),p:o||w}}
+function costString(pr){const a=[];if(pr.w)a.push(pr.w+' '+(pr.w===1?'доска':'досок'));if(pr.o)a.push(pr.o+' нефти');if(pr.l)a.push(lavaFormat(pr.l)+' лавы');if(pr.iron)a.push(pr.iron+' железа');return a.join(' + ')}
 /* Правило: ставить людей и строить можно только на острове, где уже есть жители.
    Исключение — если живых нет вообще: тогда разрешаем главный остров, чтобы не застрять. */
 function islHasPeople(is){return !!is&&!!G&&G.people.some(p=>!p.dead&&islAt(p.x,p.y)===is)}
@@ -2818,8 +2833,8 @@ function islBuildable(is){
 }
 const ISL_LOCK_TXT='Только на острове, где уже есть жители';
 function buildHintText(k,sp){
- if(lavaSpecial(k)){const c=LAVA_CFG[k];return c.n+' · '+[c.o?c.o+' нефти':'',c.l?lavaFormat(c.l)+' лавы':''].filter(Boolean).join(' + ')+' — '+c.d}
- const pr=buildPrice(k,sp),cost=costString(pr);
+ if(lavaSpecial(k)){const c=LAVA_CFG[k];return c.n+' · '+costString(buildPrice(k))+' — '+c.d}
+ const pr=buildPrice(k,sp),cost=costString(pr)+(metalPrices[k]&&!pr.iron?' (стартовая постройка без железа)':'');
  if(sp!=null&&G&&G.sup&&G.sup[sp])return G.sup[sp].n+' · '+cost+' — '+BUILD_INFO.stab.d+' Тапни по земле острова, где уже есть жители.';
  const it=BUILD_INFO[k]||{n:'Постройка',d:'Что-то полезное. Наверное.'};
  return it.n+' · '+cost+' — '+it.d+(k==='port'?' Для порта нужен минимум 1 плотник на острове.':'')+' Тапни по земле острова, где уже есть жители.'
@@ -3040,7 +3055,8 @@ function tryBuildAt(x,y){
  if(need.o)G.oil=fmtO(G.oil-need.o);
  if(k==='rain'){G.rains.push({x,y,t:0,n:0});sfx('rain')}
  else build({x,y,k,sp:sp==null?undefined:sp,pdir});
- if(sp!=null&&k!=='rain')toast('Куплено за '+need.o+' нефти');
+ if(sp!=null&&k!=='rain')toast('Куплено за '+costString(need));
+ if(k==='oil'||k==='stab')hint(buildHintText(k,sp));
  rp()
 }
 function bdk(k){const f=()=>buildStart(k);f.buildKey=k;return f}
@@ -10466,13 +10482,19 @@ function card(ic,l,sub,fn,dis,cls){
  }
  if(cost&&!hasLava)price=cost+(res==='oil'?' нефти':res==='food'?' еды':(String(cost)==='1'?' доска':' досок'));
  if(hasOil&&hasWood){const ck=fn&&fn.buildKey,cc=ck&&COST[ck];if(cc&&cc.w&&cc.o){cost='';res='';price=cc.w+' досок + '+cc.o+' нефти';info='Стоит '+price;badges='<span class="cost oil left">'+cc.o+'</span><span class="cost wood">'+cc.w+'</span>'}}
- const iron=metalPrices[fn?.buildKey];if(iron){price=costString(buildPrice(fn.buildKey));badges=(badges||'<span class="cost wood">'+COST[fn.buildKey].w+'</span>')+'<span class="ironTag"><img src="'+$('ironIcon').src+'">'+iron+'</span>'}
- b.className='card '+(cls||'');if((fn?.buildKey&&lavaSpecial(fn.buildKey))||l==='Лавовая промышленность'||l==='Лавовые трубы'||l==='Разрез вулкана'||l==='Ракета')b.classList.add('lavaCard');
+ const bp=fn?.buildKey?buildPrice(fn.buildKey,fn.buildSp):null;
+ if(bp&&metalPrices[fn.buildKey]){
+  price=costString(bp);if(!bp.iron)price+=' · без железа на старте';
+  cost='';res='';info='';
+  const parts=[bp.w?'<span class="wood">'+bp.w+'</span>':'',bp.o?'<span class="oil">'+bp.o+'</span>':'',bp.l?'<span class="lava">'+bp.l+'</span>':'',bp.iron?'<span class="iron"><img src="'+$('ironIcon').src+'" alt="">'+bp.iron+'</span>':''].filter(Boolean);
+  badges='<span class="buildCosts">'+parts.join('')+'</span>';
+ }
+ b.className='card '+(cls||'');if(bp?.iron)b.classList.add('ironPriced');if((fn?.buildKey&&lavaSpecial(fn.buildKey))||l==='Лавовая промышленность'||l==='Лавовые трубы'||l==='Разрез вулкана'||l==='Ракета')b.classList.add('lavaCard');
  if(fn&&fn.buildKey!=null&&mode==='house'&&ghost&&ghost.k===fn.buildKey&&((fn.buildSp==null&&ghost.sp==null)||(fn.buildSp!=null&&ghost.sp===fn.buildSp)))b.classList.add('selbuild');
  if((mode==='fence'&&l==='Стена')||(mode==='erase'&&l==='Ластик'))b.classList.add('selbuild');
  b.innerHTML='<img src="'+ic+'"><b>'+(l==='Лавовая промышленность'?'Лавовая<br>отрасль':l==='Драконий инкубатор'?'Инкубатор':l)+'</b><i>'+sub+'</i>'+(badges||(cost?'<span class="cost '+res+'">'+cost+'</span>':''));
  b.disabled=!!dis;b._lp=0;
- b.dataset.label=l;b.dataset.info=info;b.dataset.price=price;b.title=l+(plain?' — '+plain:'');b.setAttribute('aria-label',b.title);
+ b.dataset.label=l;b.dataset.info=info;b.dataset.price=price;b.title=l+(bp&&metalPrices[fn.buildKey]?' — '+price:plain?' — '+plain:'');b.setAttribute('aria-label',b.title);
  b.oncontextmenu=e=>e.preventDefault();
  b.querySelectorAll('img').forEach(im=>{im.draggable=false;im.oncontextmenu=e=>e.preventDefault()});
  b.onpointerdown=e=>cardHoldStart(e,b);b.onpointermove=cardHoldMove;b.onpointerup=cardHoldEnd;
@@ -12798,8 +12820,7 @@ s.trees.forEach(t=>{addTree(t.x,t.y,t.g);G.trees[G.trees.length-1].hp=t.hp});s.h
   cam.x=C;cam.y=C+30;cam.z=Math.max(1.8,Math.min(4,VW/260));mode='sel';tab=0;paused=false;ghost=null;PA.length=0;
   [...$('tabs').children].forEach((x,j)=>x.classList.toggle('on',!j));hint('');rp();show('load',0);show('ui',1);syncPanelH();qInit();scr='game';if(G._intro){const p=G._introP||null;delete G._introP;G._intro=0;introStart(p)}}
 function toMenuNow(){$('raidHP').hidden=true;closeSailPick();closeLairCfg();closeTV();closeLunp();closeTvGame(false);save();touchSlot();updateSlotThumb();G.boss=null;G.slot=-1;paused=false;scr='menu';show('mainSettings',0);show('pause',0);show('ui',0);show('help',0);show('slots',0);show('slotform',0);show('slotdel',0);show('menu',1)}
-function helpAppendix(){const hb=document.getElementById('helpb');if(!hb||hb.dataset.gen)return;hb.dataset.gen='1';const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');const price=k=>{const c=COST[k];if(!c)return'';const ps=[];if(c.w)ps.push(c.w+' досок');if(c.o)ps.push(c.o+' нефти');if(metalPrices[k])ps.push(metalPrices[k]+' железа');return ps.length?' · '+ps.join(' + '):''};let h='<p><b>Все постройки и цены</b>Собрано из описаний зданий:</p>';for(const k of Object.keys(COST)){const bi=BUILD_INFO[k];if(!BB[k]&&!bi)continue;h+='<p><b>'+esc((bi&&bi.n)||k)+'</b>'+esc((bi&&bi.d)||'')+price(k)+'</p>'}h+='<p><b>Бедствия и холодный душ</b>Во вкладке «Бедствия» выбираются метеорит, саранча, гроза, торнадо и лава — бедствия можно запускать несколько сразу, но земля должна быть рядом. «Хол. душ» во вкладке поселения на 10 секунд держит стабильность 100%.</p>';h+='<p><b>Праздник и парк</b>Таверна устраивает праздник на 45 секунд: еда списывается по числу гостей рядом, люди собираются и общаются чаще. Аттракционы парка запускаются, когда нет бедствия; фонтан и мороженое дают настроение рядом.</p>';h+='<p><b>Странности</b>Anti Fast Clean создаёт случайных жителей и постройки магией; такие постройки от AFC можно только удалить, продать нельзя. Рейд-станция отправляет пятерых за добычей. Конура одноразово увеличивает население острова. Сфера паузы выключает все добытчики.</p>';h+='<p><b>Профессии</b>Опыт растёт от выполненной работы: ремонт, посадка, уколы, рыбалка, плавания капитана и стройка плотника. Ленивые учатся дольше, подходящие черты помогают. Химик сам выбирает самого грустного и уставшего, бунтовщиков без заказа не трогает.</p>';h+='<p><b>Колизей и ставки</b>Пока двое идут на арену, можно поставить 50 досок на левого или правого. Выигрыш ×2, а Дом Мафии на том же острове забирает 10%.</p>';hb.dataset.base=hb.innerHTML.length;hb.innerHTML+=h}
-helpAppendix();
+function helpAppendix(){const hb=document.getElementById('helpb');if(!hb||hb.dataset.gen)return;hb.dataset.gen='1';const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');const price=k=>{const c=COST[k];if(!c)return'';const ps=[];if(c.w)ps.push(c.w+' досок');if(c.o)ps.push(c.o+' нефти');if(c.l)ps.push(c.l+' лавы');if(metalPrices[k])ps.push(metalPrices[k]+' железа'+(k==='oil'?' (кроме первого добытчика)':k==='stab'?' (кроме первых двух исправных стабилизаторов)':''));return ps.length?' · '+ps.join(' + '):''};let h='<p><b>Все постройки и цены</b>Собрано из описаний зданий:</p>';for(const k of Object.keys(COST)){const bi=BUILD_INFO[k];if(!BB[k]&&!bi)continue;h+='<p><b>'+esc((bi&&bi.n)||k)+'</b>'+esc((bi&&bi.d)||'')+price(k)+'</p>'}h+='<p><b>Бедствия и холодный душ</b>Во вкладке «Бедствия» выбираются метеорит, саранча, гроза, торнадо и лава — бедствия можно запускать несколько сразу, но земля должна быть рядом. «Хол. душ» во вкладке поселения на 10 секунд держит стабильность 100%.</p>';h+='<p><b>Праздник и парк</b>Таверна устраивает праздник на 45 секунд: еда списывается по числу гостей рядом, люди собираются и общаются чаще. Аттракционы парка запускаются, когда нет бедствия; фонтан и мороженое дают настроение рядом.</p>';h+='<p><b>Странности</b>Anti Fast Clean создаёт случайных жителей и постройки магией; такие постройки от AFC можно только удалить, продать нельзя. Рейд-станция отправляет пятерых за добычей. Конура одноразово увеличивает население острова. Сфера паузы выключает все добытчики.</p>';h+='<p><b>Профессии</b>Опыт растёт от выполненной работы: ремонт, посадка, уколы, рыбалка, плавания капитана и стройка плотника. Ленивые учатся дольше, подходящие черты помогают. Химик сам выбирает самого грустного и уставшего, бунтовщиков без заказа не трогает.</p>';h+='<p><b>Колизей и ставки</b>Пока двое идут на арену, можно поставить 50 досок на левого или правого. Выигрыш ×2, а Дом Мафии на том же острове забирает 10%.</p>';hb.dataset.base=hb.innerHTML.length;hb.innerHTML+=h}
 trollApi('descget').then(j=>{
  if(!j||!j.descs)return;window.__notrans=j.descs.__notrans=='1';let ch=false;
  for(const k of Object.keys(j.descs)){if(BUILD_INFO[k]&&j.descs[k]){BUILD_INFO[k].d=j.descs[k];ch=true}}
@@ -14030,6 +14051,9 @@ function lavaPlace(k,x,y){
  if(!lavaIndustry(k)&&k!=='rocket'&&!islBuildable(islAt(x,y))){toast(ISL_LOCK_TXT);return false}
  if((g.oil||0)<(c.o||0)){toast('Не хватает нефти');return false}
  if(lavaRound(g.lava)<(c.l||0)){toast('Не хватает лавы: нужно '+lavaFormat(c.l));return false}
+ const iron=ironPrice(k,g);
+ if(iron>(g.iron||0)){toast('Нужно железо: '+iron+' · построй шахту');return false}
+ if(iron)g.iron-=iron;
  if(c.o)g.oil=fmtO(g.oil-c.o);
  if(c.l)lavaSpend(g,c.l);
  let b;
@@ -14580,7 +14604,7 @@ function fortInit(){
  const hb=$('helpb');if(hb)hb.insertAdjacentHTML('beforeend','<p><b>Шахта и мельница</b> Во вкладке «Прохождение» шахта даёт 2 железа за 8 секунд, мельница — 3 хлеба за 10 секунд. Нажми на еду, чтобы увидеть запасы. В жилом секторе римская казарма обучает легионера за 5 еды.</p><p><b>Декоративные крепости</b> Строй стены перетягиванием, башни, ворота и замки — нажатием. Это украшения: жители и драконы проходят сквозь них. Старые улучшения замков остаются только внешним видом.</p>');
 }
 
-fortInit();goodsInit();
+fortInit();goodsInit();helpAppendix();
 if(typeof location!=='undefined'&&!/^https?:$/.test(location.protocol))$('downloadHtml').hidden=true;
 
 newG(Math.random()*1e6|0,-1);seedTrees(42);
